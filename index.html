@@ -7,7 +7,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --blue:#1f4fd1; --blue-2:#3a66e0; --blue-soft:#e6edfc; --ink:#14161a; --muted:#6b7280;
@@ -15,19 +15,19 @@
   --warn:#b45309; --warn-soft:#fff4e5;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,-apple-system,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,-apple-system,sans-serif}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input{font:inherit}
-.oswald{font-family:Oswald,Inter,sans-serif}
+.oswald{font-family:Manrope,sans-serif}
 
 /* header */
 header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .athletes{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:8px}
 .athletes button{border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:10px 8px;font-weight:600;font-size:17px;color:#fff}
 .athletes button.on{background:#fff;color:var(--blue);border-color:#fff}
-.who{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:0;font-family:Oswald,sans-serif;font-size:24px;font-weight:600}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:0;font-family:Manrope,sans-serif;letter-spacing:-.02em;font-size:22px;font-weight:800}
 .who .nm{white-space:nowrap}
-.who small{white-space:nowrap;font-family:Inter,sans-serif;font-size:13px;font-weight:500;opacity:.8}
+.who small{white-space:nowrap;font-family:Manrope,sans-serif;font-size:13px;font-weight:500;opacity:.8}
 .prog{margin-top:14px}
 .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}
 .bar i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .3s}
@@ -35,7 +35,7 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-top:14px}
 .tabs button[data-tab="awards"]{padding:10px 12px;white-space:nowrap}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.bdg{background:var(--chip);border-radius:16px;padding:12px 8px 10px;text-align:center;position:relative}
+.bdg{display:block;width:100%;font:inherit;color:inherit;cursor:pointer;background:var(--chip);border-radius:16px;padding:12px 8px 10px;text-align:center;position:relative}
 .bdg .ic{font-size:34px;line-height:1.1;display:block}
 .bdg b{display:block;font-size:13.5px;margin-top:6px;line-height:1.2}
 .bdg small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.25}
@@ -43,6 +43,24 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .bdg:not(.on) .ic{filter:grayscale(1);opacity:.35}
 .bdg .pb{height:5px;border-radius:3px;background:var(--line);margin:7px 6px 0;overflow:hidden}
 .bdg .pb i{display:block;height:100%;background:var(--blue)}
+#sheet{position:fixed;inset:0;background:rgba(15,20,35,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#sheet.show{opacity:1;pointer-events:auto}
+#sheet .card2{background:#fff;width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;transform:translateY(30px);transition:transform .25s}
+#sheet.show .card2{transform:none}
+#sheet .ic{font-size:64px;line-height:1.1}
+#sheet .ic.off{filter:grayscale(1);opacity:.4}
+#sheet h3{font-family:Manrope,sans-serif;font-weight:800;font-size:22px;margin:8px 0 4px;letter-spacing:-.02em}
+#sheet p{margin:10px 0 0;font-size:15.5px;line-height:1.5;color:var(--ink)}
+#sheet .st{margin-top:14px;font-weight:700;color:var(--muted);font-size:14px}
+#sheet .st.got{color:#b07d00}
+#sheet .pb{height:8px;border-radius:4px;background:var(--line);margin:8px 0 0;overflow:hidden}
+#sheet .pb i{display:block;height:100%;background:var(--blue)}
+#sheet .ok{margin-top:18px;width:100%;background:var(--blue);color:#fff;border-radius:14px;padding:14px;font-weight:700;font-size:16px}
+.aibtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.aibtn{background:var(--blue-soft);color:var(--blue);border-radius:14px;padding:13px 8px;font:inherit;font-weight:700;font-size:15px;text-align:center}
+.aibtn.wide{grid-column:1/-1;background:var(--chip);color:var(--ink)}
+.aisub{margin:14px 0 0;font-weight:700;font-size:14px;color:var(--muted)}
+.awhint{margin:-2px 0 12px;font-size:14px;color:var(--muted)}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .35s;z-index:50;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;width:max-content}
 #toast.show{transform:translate(-50%,0)}
 #toast .ic{font-size:34px}
@@ -57,7 +75,7 @@ main{padding:16px 16px 120px;max-width:640px;margin:0 auto}
 .weeks{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -16px 0;padding-left:16px;padding-right:16px;scrollbar-width:none}
 .weeks::-webkit-scrollbar{display:none}
 .wk{flex:0 0 auto;width:58px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 0 5px;text-align:center}
-.wk b{display:block;font-family:Oswald,sans-serif;font-size:24px;line-height:1.1}
+.wk b{display:block;font-family:Rubik,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:22px;line-height:1.1}
 .wk small{color:var(--muted);font-size:12.5px}
 .wk.on{border-color:var(--blue);background:var(--blue-soft)}
 .wk.done{border-color:#bfe5cb}
@@ -70,8 +88,8 @@ main{padding:16px 16px 120px;max-width:640px;margin:0 auto}
 .day.done{border-color:#bfe5cb;background:var(--green-soft)}
 .day.done small{color:var(--green)}
 
-h1{font-family:Oswald,sans-serif;font-weight:700;font-size:28px;line-height:1.15;margin:18px 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
-.badge{font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:4px 12px}
+h1{font-family:Manrope,sans-serif;letter-spacing:-.02em;font-weight:800;font-size:24px;line-height:1.15;margin:18px 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.badge{font-family:Manrope,sans-serif;font-size:14px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:4px 12px}
 .badge.vol{color:#7c3aed;background:#f1eafe}
 .lead{color:var(--muted);margin:0 0 14px;font-size:15px}
 .note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 14px}
@@ -82,11 +100,11 @@ h1{font-family:Oswald,sans-serif;font-weight:700;font-size:28px;line-height:1.15
 .card.main{border:2px solid var(--blue)}
 .card.main.all{border-color:var(--green)}
 .top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
-.title{font-family:Oswald,sans-serif;font-weight:600;font-size:22px;line-height:1.15;margin:0}
+.title{font-family:Manrope,sans-serif;letter-spacing:-.02em;font-weight:800;font-size:18.5px;line-height:1.15;margin:0}
 .scheme{color:var(--muted);font-size:15px;margin-top:3px}
 .wbox{flex:0 0 auto;text-align:right}
 .wbig{display:flex;align-items:baseline;justify-content:flex-end;gap:2px}
-.wbig input{width:110px;text-align:right;border:0;background:transparent;font-family:Oswald,sans-serif;font-weight:700;font-size:44px;line-height:1;color:var(--blue);padding:0;outline:none;-moz-appearance:textfield}
+.wbig input{width:120px;text-align:right;border:0;background:transparent;font-family:Rubik,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:40px;letter-spacing:-.02em;line-height:1;color:var(--blue);padding:0;outline:none;-moz-appearance:textfield}
 .wbig input:focus{background:var(--blue-soft);border-radius:8px}
 .kgl{font-size:13px;color:var(--muted);display:block;margin-top:2px}
 .wsmall input{width:104px;height:44px;border:2px solid var(--line);background:var(--chip);border-radius:12px;text-align:right;padding:0 12px;font-size:18px;font-weight:600;outline:none;-moz-appearance:textfield}
@@ -114,7 +132,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 
 /* plan tab */
 .sec{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
-.sec h2{font-family:Oswald,sans-serif;font-size:21px;font-weight:600;margin:0 0 10px}
+.sec h2{font-family:Manrope,sans-serif;letter-spacing:-.02em;font-size:18px;font-weight:800;margin:0 0 10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 .fld input{width:100%;height:42px;border:2px solid var(--line);background:var(--chip);border-radius:10px;padding:0 10px;font-size:16px;font-weight:600;outline:none}
@@ -131,12 +149,16 @@ ul.rules li{margin:5px 0;font-size:15px}
 .ghost{border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600;color:#b91c1c;margin-top:4px}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpi div{background:var(--chip);border-radius:14px;padding:12px}
-.kpi b{display:block;font-family:Oswald,sans-serif;font-size:26px;color:var(--blue)}
+.kpi b{display:block;font-family:Rubik,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:19px;white-space:nowrap;letter-spacing:-.02em;color:var(--blue)}
 .kpi span{font-size:13px;color:var(--muted)}
 
 /* timer */
-.timer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px;z-index:5}
-.timer .t{flex:1;font-family:Oswald,sans-serif;font-weight:700;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+.timer{position:fixed;font-family:Manrope,sans-serif;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px;z-index:5}
+.timer .t{flex:1;font-family:Rubik,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:42px;line-height:1;letter-spacing:-.01em;transition:color .3s}
+.tbar{position:absolute;left:0;right:0;top:-1px;height:4px;background:transparent;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#5b8cff);border-radius:0 3px 3px 0;transition:width .25s linear}
+.timer .t.end{animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.08)}}
 .timer .t.run{color:var(--blue)}
 .timer .t.end{color:var(--green)}
 .timer .msg{order:-1;flex:1 1 100%;color:var(--muted);font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -162,6 +184,7 @@ ul.rules li{margin:5px 0;font-size:15px}
 </header>
 <main id="main"><div class="loading">…</div></main>
 <div class="timer">
+  <div class="tbar"><i id="tBar"></i></div>
   <div class="t" id="tTime">0:00</div>
   <div class="msg" id="tMsg"></div>
   <button class="b30" id="tPlus">+30</button>
@@ -184,7 +207,7 @@ uk:{done:"Виконано {a} з {b} підходів", tTrain:"Тренува�
   leadS:"Відпочинок 3–4 хв. Перед першою вправою 3–4 розминочні підходи. Вага росте, лише якщо попередній силовий тиждень пройшов чисто.",
   leadV:"Відпочинок 2–3 хв. Перед першою вправою 3–4 розминочні підходи. У вправах без ваги лишай 1–2 повтори в запасі.",
   shoulder:"⚠️ Плече: жими робимо без болю. Біль у плечі (не втома м’язів) — зменш вагу або пропусти вправу.",
-  sets:["підхід","підходи","підходів"], reps:["повтор","повтори","повторів"], kg:"кг", perSide:"на кожен бік", awH:"Нагороди", awNew:"🏅 Нова нагорода!", aw:{first_set:["Перший крок","Відміть перший підхід"],first_day:["Перше тренування","Заверши тренування повністю"],three_days:["Розгін","3 завершені тренування"],week:["Повний тиждень","Усі 3 тренування тижня"],str_week:["Силач","Повний силовий тиждень"],vol_week:["Витривалість","Повний об’ємний тиждень"],sets100:["Сотня","100 підходів"],sets250:["Машина","250 підходів"],pr:["Рекорд","Більше за план в основній вправі"],plus10:["+10 кг","Основна вправа на 10 кг важча за старт"],bench100:["Клуб 100","Жим лежа 100 кг"],half:["Півшляху","Тижні 1–4 повністю"],titan:["Титан","Усі 8 тижнів"]}, bar:"гриф", perHand:"вага 1 гантелі · в кожній руці",
+  sets:["підхід","підходи","підходів"], reps:["повтор","повтори","повторів"], kg:"кг", perSide:"на кожен бік", awH:"Нагороди", aiH:"🤖 AI-помічник", aiP:"Відповідь прийде в чат із ботом — додаток закриється сам.", aiRec:"🍳 Рецепт на…", aiMeals:["🍳 Сніданок","🍲 Обід","🍝 Вечеря","🥤 Після тренування"], aiFood:"🚫 Що я не їм", aiPhoto:"📸 Порахувати їжу з фото", aiPhotoP:"У чаті надішли фото страви — AI порахує калорії й білок.", awHint:"👆 Натисни на значок — побачиш, як його отримати.", awGot:"✅ Отримано!", awProg:"Прогрес", awOk:"Зрозуміло", awHow:{first_set:"На вкладці «Тренування» натисни на будь-який кружечок із кількістю повторів — так відмічається виконаний підхід.",first_day:"Відміть усі підходи одного тренування або натисни внизу «Відмітити все тренування виконаним».",three_days:"Заверши повністю 3 будь-які тренування.",week:"Заверши всі 3 тренування одного тижня: Пн, Ср і Пт.",str_week:"Заверши всі 3 тренування силового тижня — це тижні 1, 3, 5 і 7.",vol_week:"Заверши всі 3 тренування об’ємного тижня — це тижні 2, 4, 6 і 8.",sets100:"Відміть загалом 100 підходів за всю програму.",sets250:"Відміть загалом 250 підходів за всю програму.",pr:"В основній вправі зі штангою (жим лежа, присід, станова, жим стоячи, румунська тяга) впиши вагу, більшу за план, і відміть усі підходи цієї вправи.",plus10:"Зроби всі підходи жиму лежа, присіду, станової або жиму стоячи з вагою на 10 кг більшою за твою стартову (див. «План і ваги»). Програма сама додає вагу кожні 2 тижні.",bench100:"Зроби всі підходи жиму лежа з вагою 100 кг або більше.",half:"Заверши всі 12 тренувань тижнів 1–4.",titan:"Заверши всі 24 тренування — усі 8 тижнів програми."}, awNew:"🏅 Нова нагорода!", aw:{first_set:["Перший крок","Відміть перший підхід"],first_day:["Перше тренування","Заверши тренування повністю"],three_days:["Розгін","3 завершені тренування"],week:["Повний тиждень","Усі 3 тренування тижня"],str_week:["Силач","Повний силовий тиждень"],vol_week:["Витривалість","Повний об’ємний тиждень"],sets100:["Сотня","100 підходів"],sets250:["Машина","250 підходів"],pr:["Рекорд","Більше за план в основній вправі"],plus10:["+10 кг","Основна вправа на 10 кг важча за старт"],bench100:["Клуб 100","Жим лежа 100 кг"],half:["Півшляху","Тижні 1–4 повністю"],titan:["Титан","Усі 8 тижнів"]}, bar:"гриф", perHand:"вага 1 гантелі · в кожній руці",
   plan:"план", auto:"авто", restore:"повернути", yourW:"твоя вага", enterW:"впиши — далі порахую сам",
   aM10:"авто: −10% від тижня {w}", aUp:"авто: тиждень {w} {a} + {b} (усе чисто)", aSame:"авто: як у тижні {w}", aNot:" (не всі підходи)", aFrom:"авто: з тижня {w}",
   doneIs:"✓ Тренування виконано · зняти", doneBtn:"Відмітити все тренування виконаним",
@@ -205,7 +228,7 @@ ru:{done:"Выполнено {a} из {b} подходов", tTrain:"Трени�
   leadS:"Отдых 3–4 мин. Перед первым упражнением 3–4 разминочных подхода. Вес растёт, только если предыдущая силовая неделя прошла чисто.",
   leadV:"Отдых 2–3 мин. Перед первым упражнением 3–4 разминочных подхода. В упражнениях без веса оставляй 1–2 повтора в запасе.",
   shoulder:"⚠️ Плечо: жимы делаем без боли. Боль в плече (не усталость мышц) — уменьши вес или пропусти упражнение.",
-  sets:["подход","подхода","подходов"], reps:["повтор","повтора","повторов"], kg:"кг", perSide:"на каждую сторону", awH:"Награды", awNew:"🏅 Новая награда!", aw:{first_set:["Первый шаг","Отметь первый подход"],first_day:["Первая тренировка","Заверши тренировку полностью"],three_days:["Разгон","3 завершённые тренировки"],week:["Полная неделя","Все 3 тренировки недели"],str_week:["Силач","Полная силовая неделя"],vol_week:["Выносливость","Полная объёмная неделя"],sets100:["Сотня","100 подходов"],sets250:["Машина","250 подходов"],pr:["Рекорд","Больше плана в основном упражнении"],plus10:["+10 кг","Основное упражнение на 10 кг тяжелее старта"],bench100:["Клуб 100","Жим лёжа 100 кг"],half:["Полпути","Недели 1–4 полностью"],titan:["Титан","Все 8 недель"]}, bar:"гриф", perHand:"вес 1 гантели · в каждой руке",
+  sets:["подход","подхода","подходов"], reps:["повтор","повтора","повторов"], kg:"кг", perSide:"на каждую сторону", awH:"Награды", aiH:"🤖 AI-помощник", aiP:"Ответ придёт в чат с ботом — приложение закроется само.", aiRec:"🍳 Рецепт на…", aiMeals:["🍳 Завтрак","🍲 Обед","🍝 Ужин","🥤 После тренировки"], aiFood:"🚫 Что я не ем", aiPhoto:"📸 Посчитать еду по фото", aiPhotoP:"В чате отправь фото блюда — AI посчитает калории и белок.", awHint:"👆 Нажми на значок — увидишь, как его получить.", awGot:"✅ Получено!", awProg:"Прогресс", awOk:"Понятно", awHow:{first_set:"Во вкладке «Тренировка» нажми на любой кружок с количеством повторов — так отмечается выполненный подход.",first_day:"Отметь все подходы одной тренировки или нажми внизу «Отметить всю тренировку выполненной».",three_days:"Заверши полностью 3 любые тренировки.",week:"Заверши все 3 тренировки одной недели: Пн, Ср и Пт.",str_week:"Заверши все 3 тренировки силовой недели — это недели 1, 3, 5 и 7.",vol_week:"Заверши все 3 тренировки объёмной недели — это недели 2, 4, 6 и 8.",sets100:"Отметь всего 100 подходов за всю программу.",sets250:"Отметь всего 250 подходов за всю программу.",pr:"В основном упражнении со штангой (жим лёжа, присед, становая, жим стоя, румынская тяга) впиши вес больше плана и отметь все подходы этого упражнения.",plus10:"Сделай все подходы жима лёжа, приседа, становой или жима стоя с весом на 10 кг больше твоего стартового (см. «План и веса»). Программа сама добавляет вес каждые 2 недели.",bench100:"Сделай все подходы жима лёжа с весом 100 кг или больше.",half:"Заверши все 12 тренировок недель 1–4.",titan:"Заверши все 24 тренировки — все 8 недель программы."}, awNew:"🏅 Новая награда!", aw:{first_set:["Первый шаг","Отметь первый подход"],first_day:["Первая тренировка","Заверши тренировку полностью"],three_days:["Разгон","3 завершённые тренировки"],week:["Полная неделя","Все 3 тренировки недели"],str_week:["Силач","Полная силовая неделя"],vol_week:["Выносливость","Полная объёмная неделя"],sets100:["Сотня","100 подходов"],sets250:["Машина","250 подходов"],pr:["Рекорд","Больше плана в основном упражнении"],plus10:["+10 кг","Основное упражнение на 10 кг тяжелее старта"],bench100:["Клуб 100","Жим лёжа 100 кг"],half:["Полпути","Недели 1–4 полностью"],titan:["Титан","Все 8 недель"]}, bar:"гриф", perHand:"вес 1 гантели · в каждой руке",
   plan:"план", auto:"авто", restore:"вернуть", yourW:"твой вес", enterW:"впиши — дальше посчитаю сам",
   aM10:"авто: −10% от недели {w}", aUp:"авто: неделя {w} {a} + {b} (всё чисто)", aSame:"авто: как в неделе {w}", aNot:" (не все подходы)", aFrom:"авто: с недели {w}",
   doneIs:"✓ Тренировка выполнена · снять", doneBtn:"Отметить всю тренировку выполненной",
@@ -226,7 +249,7 @@ pl:{done:"Wykonano {a} z {b} serii", tTrain:"Trening", tPlan:"Plan i ciężary",
   leadS:"Przerwa 3–4 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. Ciężar rośnie tylko, jeśli poprzedni tydzień siłowy był czysty.",
   leadV:"Przerwa 2–3 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. W ćwiczeniach bez ciężaru zostaw 1–2 powtórzenia zapasu.",
   shoulder:"⚠️ Bark: wyciskania tylko bez bólu. Ból barku (nie zmęczenie mięśni) — zmniejsz ciężar lub pomiń ćwiczenie.",
-  sets:["seria","serie","serii"], reps:["powtórzenie","powtórzenia","powtórzeń"], kg:"kg", perSide:"na każdą stronę", awH:"Odznaki", awNew:"🏅 Nowa odznaka!", aw:{first_set:["Pierwszy krok","Odhacz pierwszą serię"],first_day:["Pierwszy trening","Ukończ cały trening"],three_days:["Rozpęd","3 ukończone treningi"],week:["Pełny tydzień","Wszystkie 3 treningi tygodnia"],str_week:["Siłacz","Pełny tydzień siłowy"],vol_week:["Wytrzymałość","Pełny tydzień objętościowy"],sets100:["Setka","100 serii"],sets250:["Maszyna","250 serii"],pr:["Rekord","Więcej niż plan w głównym ćwiczeniu"],plus10:["+10 kg","Główne ćwiczenie 10 kg cięższe niż na starcie"],bench100:["Klub 100","Wyciskanie leżąc 100 kg"],half:["Półmetek","Tygodnie 1–4 w całości"],titan:["Tytan","Wszystkie 8 tygodni"]}, bar:"gryf", perHand:"waga 1 hantla · w każdej ręce",
+  sets:["seria","serie","serii"], reps:["powtórzenie","powtórzenia","powtórzeń"], kg:"kg", perSide:"na każdą stronę", awH:"Odznaki", aiH:"🤖 Asystent AI", aiP:"Odpowiedź przyjdzie na czat z botem — aplikacja zamknie się sama.", aiRec:"🍳 Przepis na…", aiMeals:["🍳 Śniadanie","🍲 Obiad","🍝 Kolacja","🥤 Po treningu"], aiFood:"🚫 Czego nie jem", aiPhoto:"📸 Policz jedzenie ze zdjęcia", aiPhotoP:"Na czacie wyślij zdjęcie posiłku — AI policzy kalorie i białko.", awHint:"👆 Dotknij odznaki — zobaczysz, jak ją zdobyć.", awGot:"✅ Zdobyta!", awProg:"Postęp", awOk:"Rozumiem", awHow:{first_set:"W zakładce „Trening” dotknij dowolnego kółka z liczbą powtórzeń — tak zaznacza się wykonaną serię.",first_day:"Zaznacz wszystkie serie jednego treningu albo naciśnij na dole „Oznacz cały trening jako wykonany”.",three_days:"Ukończ w całości 3 dowolne treningi.",week:"Ukończ wszystkie 3 treningi jednego tygodnia: Pon, Śr i Pt.",str_week:"Ukończ wszystkie 3 treningi tygodnia siłowego — to tygodnie 1, 3, 5 i 7.",vol_week:"Ukończ wszystkie 3 treningi tygodnia objętościowego — to tygodnie 2, 4, 6 i 8.",sets100:"Zaznacz łącznie 100 serii w całym programie.",sets250:"Zaznacz łącznie 250 serii w całym programie.",pr:"W głównym ćwiczeniu ze sztangą (wyciskanie leżąc, przysiad, martwy ciąg, wyciskanie stojąc, rumuński) wpisz ciężar większy niż w planie i zaznacz wszystkie serie tego ćwiczenia.",plus10:"Zrób wszystkie serie wyciskania leżąc, przysiadu, martwego ciągu lub wyciskania stojąc z ciężarem o 10 kg większym niż startowy (zob. „Plan i ciężary”). Program sam dodaje ciężar co 2 tygodnie.",bench100:"Zrób wszystkie serie wyciskania leżąc z ciężarem 100 kg lub większym.",half:"Ukończ wszystkie 12 treningów z tygodni 1–4.",titan:"Ukończ wszystkie 24 treningi — całe 8 tygodni programu."}, awNew:"🏅 Nowa odznaka!", aw:{first_set:["Pierwszy krok","Odhacz pierwszą serię"],first_day:["Pierwszy trening","Ukończ cały trening"],three_days:["Rozpęd","3 ukończone treningi"],week:["Pełny tydzień","Wszystkie 3 treningi tygodnia"],str_week:["Siłacz","Pełny tydzień siłowy"],vol_week:["Wytrzymałość","Pełny tydzień objętościowy"],sets100:["Setka","100 serii"],sets250:["Maszyna","250 serii"],pr:["Rekord","Więcej niż plan w głównym ćwiczeniu"],plus10:["+10 kg","Główne ćwiczenie 10 kg cięższe niż na starcie"],bench100:["Klub 100","Wyciskanie leżąc 100 kg"],half:["Półmetek","Tygodnie 1–4 w całości"],titan:["Tytan","Wszystkie 8 tygodni"]}, bar:"gryf", perHand:"waga 1 hantla · w każdej ręce",
   plan:"plan", auto:"auto", restore:"przywróć", yourW:"twój ciężar", enterW:"wpisz — dalej policzę sam",
   aM10:"auto: −10% z tygodnia {w}", aUp:"auto: tydzień {w} {a} + {b} (wszystko czysto)", aSame:"auto: jak w tygodniu {w}", aNot:" (nie wszystkie serie)", aFrom:"auto: z tygodnia {w}",
   doneIs:"✓ Trening wykonany · cofnij", doneBtn:"Oznacz cały trening jako wykonany",
@@ -247,7 +270,7 @@ en:{done:"Done {a} of {b} sets", tTrain:"Workout", tPlan:"Plan & weights", tFood
   leadS:"Rest 3–4 min. Do 3–4 warm-up sets before the first exercise. Weight goes up only if the previous strength week was clean.",
   leadV:"Rest 2–3 min. Do 3–4 warm-up sets before the first exercise. Where no weight is given, leave 1–2 reps in reserve.",
   shoulder:"⚠️ Shoulder: press only pain-free. Shoulder pain (not muscle fatigue) — lower the weight or skip the exercise.",
-  sets:["set","sets","sets"], reps:["rep","reps","reps"], kg:"kg", perSide:"per side", awH:"Awards", awNew:"🏅 New award!", aw:{first_set:["First step","Tick your first set"],first_day:["First workout","Finish a whole workout"],three_days:["Warming up","3 finished workouts"],week:["Full week","All 3 workouts of a week"],str_week:["Strongman","A full strength week"],vol_week:["Endurance","A full volume week"],sets100:["Hundred","100 sets"],sets250:["Machine","250 sets"],pr:["Record","Beat the plan on a main lift"],plus10:["+10 kg","A main lift 10 kg above your start"],bench100:["100 Club","Bench press 100 kg"],half:["Halfway","Weeks 1–4 complete"],titan:["Titan","All 8 weeks"]}, bar:"bar", perHand:"one dumbbell · in each hand",
+  sets:["set","sets","sets"], reps:["rep","reps","reps"], kg:"kg", perSide:"per side", awH:"Awards", aiH:"🤖 AI assistant", aiP:"The answer arrives in the bot chat — the app closes by itself.", aiRec:"🍳 Recipe for…", aiMeals:["🍳 Breakfast","🍲 Lunch","🍝 Dinner","🥤 Post-workout"], aiFood:"🚫 Foods I avoid", aiPhoto:"📸 Count food from a photo", aiPhotoP:"In the chat, send a photo of your meal — the AI counts calories and protein.", awHint:"👆 Tap a badge to see how to earn it.", awGot:"✅ Earned!", awProg:"Progress", awOk:"Got it", awHow:{first_set:"On the “Workout” tab, tap any circle with the rep count — that ticks a set as done.",first_day:"Tick every set of one workout, or tap “Mark the whole workout done” at the bottom.",three_days:"Fully finish any 3 workouts.",week:"Finish all 3 workouts of one week: Mon, Wed and Fri.",str_week:"Finish all 3 workouts of a strength week — weeks 1, 3, 5 and 7.",vol_week:"Finish all 3 workouts of a volume week — weeks 2, 4, 6 and 8.",sets100:"Tick 100 sets in total across the program.",sets250:"Tick 250 sets in total across the program.",pr:"On a main barbell lift (bench, squat, deadlift, overhead press, Romanian deadlift) enter a weight above the plan and tick all its sets.",plus10:"Do all sets of bench, squat, deadlift or overhead press with a weight 10 kg above your start (see “Plan & weights”). The program adds weight every 2 weeks by itself.",bench100:"Do all sets of bench press with 100 kg or more.",half:"Finish all 12 workouts of weeks 1–4.",titan:"Finish all 24 workouts — the full 8 weeks."}, awNew:"🏅 New award!", aw:{first_set:["First step","Tick your first set"],first_day:["First workout","Finish a whole workout"],three_days:["Warming up","3 finished workouts"],week:["Full week","All 3 workouts of a week"],str_week:["Strongman","A full strength week"],vol_week:["Endurance","A full volume week"],sets100:["Hundred","100 sets"],sets250:["Machine","250 sets"],pr:["Record","Beat the plan on a main lift"],plus10:["+10 kg","A main lift 10 kg above your start"],bench100:["100 Club","Bench press 100 kg"],half:["Halfway","Weeks 1–4 complete"],titan:["Titan","All 8 weeks"]}, bar:"bar", perHand:"one dumbbell · in each hand",
   plan:"plan", auto:"auto", restore:"reset", yourW:"your weight", enterW:"enter it — I'll calculate the rest",
   aM10:"auto: −10% of week {w}", aUp:"auto: week {w} {a} + {b} (all clean)", aSame:"auto: same as week {w}", aNot:" (not all sets)", aFrom:"auto: from week {w}",
   doneIs:"✓ Workout done · undo", doneBtn:"Mark the whole workout done",
@@ -573,10 +596,18 @@ function planHTML(){
   return h;
 }
 
+function aiHTML(){
+  return `<div class="sec"><h2>${I.aiH}</h2><p class="lead" style="margin:0">${I.aiP}</p>
+    <p class="aisub">${I.aiRec}</p>
+    <div class="aibtns">${["b","l","d","s"].map((m,i)=>`<button class="aibtn" data-bot="rc_${m}">${I.aiMeals[i]}</button>`).join("")}
+    <button class="aibtn wide" data-bot="food">${I.aiFood}</button>
+    <button class="aibtn wide" data-bot="ai">${I.aiPhoto}</button></div>
+    <p class="lead" style="margin:10px 0 0;font-size:13.5px">${I.aiPhotoP}</p></div>`;
+}
 function foodHTML(){
   const w=weightsOf(), n=nutrition(w.bodyweight);
-  if(!n) return `<div class="sec"><h2>${I.tFood}</h2><p class="lead">${I.foodNeed}</p></div>`;
-  return `<div class="sec"><h2>${I.tFood} · ${kg(w.bodyweight)} ${I.kg}${w.height?", "+w.height+" "+I.cm:""}</h2>
+  if(!n) return aiHTML() + `<div class="sec"><h2>${I.tFood}</h2><p class="lead">${I.foodNeed}</p></div>`;
+  return aiHTML() + `<div class="sec"><h2>${I.tFood} · ${kg(w.bodyweight)} ${I.kg}${w.height?", "+w.height+" "+I.cm:""}</h2>
     <div class="kpi"><div><b>${n.maint[0]}–${n.maint[1]}</b><span>${I.kMaint}</span></div>
     <div><b>${n.def[0]}–${n.def[1]}</b><span>${I.kDef}</span></div>
     <div><b>${n.prot[0]}–${n.prot[1]} ${I.g}</b><span>${I.kProt}</span></div>
@@ -632,11 +663,30 @@ function badgeList(id){
 const earned = id => badgeList(id).filter(b=>b[2]>=b[3]).map(b=>b[0]);
 function awardsHTML(){
   const L=badgeList(S.active), n=L.filter(b=>b[2]>=b[3]).length;
-  return `<div class="sec"><h2>${I.awH} · ${n} / ${L.length}</h2><div class="badges">${L.map(([k,ic,c,t])=>{
+  return `<div class="sec"><h2>${I.awH} · ${n} / ${L.length}</h2><p class="awhint">${I.awHint}</p><div class="badges">${L.map(([k,ic,c,t])=>{
     const on=c>=t, [name,desc]=I.aw[k];
-    return `<div class="bdg ${on?"on":""}"><span class="ic">${ic}</span><b>${esc(name)}</b><small>${esc(desc)}</small>${
-      !on && t>1 ? `<div class="pb"><i style="width:${Math.round(c/t*100)}%"></i></div><small>${kg(c)} / ${kg(t)}</small>` : ""}</div>`;
+    return `<button class="bdg ${on?"on":""}" data-bdg="${k}"><span class="ic">${ic}</span><b>${esc(name)}</b><small>${esc(desc)}</small>${
+      !on && t>1 ? `<div class="pb"><i style="width:${Math.round(c/t*100)}%"></i></div><small>${kg(c)} / ${kg(t)}</small>` : ""}</button>`;
   }).join("")}</div></div>`;
+}
+function showBadge(k){
+  const b=badgeList(S.active).find(x=>x[0]===k); if(!b) return;
+  const [,ic,c,t]=b, on=c>=t, name=I.aw[k][0];
+  let el=$("#sheet"); if(!el){ el=document.createElement("div"); el.id="sheet"; document.body.appendChild(el);
+    el.addEventListener("click", e=>{ if(e.target===el || e.target.closest(".ok")) el.classList.remove("show"); }); }
+  el.innerHTML=`<div class="card2"><div class="ic ${on?"":"off"}">${ic}</div><h3>${esc(name)}</h3>
+    <p>${esc(I.awHow[k])}</p>
+    ${on ? `<div class="st got">${I.awGot}</div>` : `<div class="st">${I.awProg}: ${kg(c)} / ${kg(t)}</div><div class="pb"><i style="width:${Math.round(c/t*100)}%"></i></div>`}
+    <button class="ok">${I.awOk}</button></div>`;
+  requestAnimationFrame(()=>el.classList.add("show")); haptic("light");
+}
+const BOT = "Titan_trening_bot";
+function openBot(param){
+  haptic("light");
+  const url = "https://t.me/" + BOT + "?start=" + encodeURIComponent(param);
+  flush();
+  if(tg && tg.openTelegramLink){ tg.openTelegramLink(url); setTimeout(()=>{ try{ tg.close(); }catch(e){} }, 300); }
+  else window.open(url, "_blank");
 }
 let toastT=null;
 function checkNew(){
@@ -658,6 +708,9 @@ function checkNew(){
 document.addEventListener("click", ev=>{
   const t = ev.target.closest("button"); if(!t || !S.active) return;
   const id = S.active;
+  if(t.dataset.bot){ openBot(t.dataset.bot); return; }
+  if(t.dataset.bdg){ showBadge(t.dataset.bdg); return; }
+  if(t.closest("#sheet")) return;
   if(t.dataset.tab){ S.tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
   if(t.dataset.wk){ const sel=S.sel[id]; S.sel[id]=[+t.dataset.wk, sel?sel[1]:1]; render(); return; }
   if(t.dataset.day){ S.sel[id]=[S.sel[id][0], +t.dataset.day]; render(); return; }
@@ -700,27 +753,28 @@ function tick(){
   const left=(T.end-Date.now())/1000;
   if(left<=0){ stopTimer(true); return; }
   $("#tTime").textContent=fmt(left);
+  $("#tBar").style.width=Math.max(0,Math.min(100,left/T.total*100))+"%";
 }
 function startTimer(sec){
-  T.end = Date.now()+sec*1000; clearInterval(T.iv); T.iv=setInterval(tick,250); tick();
+  T.end = Date.now()+sec*1000; T.total=sec; clearInterval(T.iv); T.iv=setInterval(tick,250); tick();
   $("#tTime").className="t run"; $("#tGo").textContent=I.stop; $("#tGo").classList.add("stop");
   $("#tMsg").textContent=I.tRun;
 }
 function stopTimer(finished){
   clearInterval(T.iv); T.iv=null; T.end=0;
   $("#tGo").textContent=I.start; $("#tGo").classList.remove("stop");
-  $("#tTime").textContent="0:00";
+  $("#tTime").textContent="0:00"; $("#tBar").style.width="0";
   if(finished){ $("#tTime").className="t end"; $("#tMsg").textContent=I.tEnd;
     haptic("ok"); try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){} }
   else { $("#tTime").className="t"; $("#tMsg").textContent=I.tIdle; }
 }
 $("#tGo").onclick=()=>{ if(T.iv) stopTimer(false); else { const sel=S.sel[S.active]||[1,1]; startTimer(isStr(sel[0])?180:120); } };
-$("#tPlus").onclick=()=>{ if(T.iv){ T.end+=30000; tick(); } else startTimer(30); };
+$("#tPlus").onclick=()=>{ if(T.iv){ T.end+=30000; T.total=Math.max(T.total,(T.end-Date.now())/1000); tick(); } else startTimer(30); };
 $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-08c";
+const APP_VER = "2026-12-08f";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
