@@ -717,6 +717,20 @@ $("#tGo").onclick=()=>{ if(T.iv) stopTimer(false); else { const sel=S.sel[S.acti
 $("#tPlus").onclick=()=>{ if(T.iv){ T.end+=30000; tick(); } else startTimer(30); };
 $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
+/* ================= Самооновлення ================= */
+// Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
+const APP_VER = "2026-12-08b";
+(async function selfUpdate(){
+  try{
+    const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
+    const m = (await r.text()).match(/APP_VER = "([^"]+)"/);
+    if(m && m[1] !== APP_VER && sessionStorage.getItem("titan_upd") !== m[1]){
+      sessionStorage.setItem("titan_upd", m[1]); flush();
+      const u = new URL(location.href); u.searchParams.set("v", m[1]); location.replace(u.toString());
+    }
+  }catch(e){}
+})();
+
 /* ================= Старт ================= */
 (async function init(){
   if(tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#1f4fd1"); tg.setBackgroundColor && tg.setBackgroundColor("#eef1f5"); }catch(e){} }
