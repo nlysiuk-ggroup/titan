@@ -82,7 +82,9 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .plan s{opacity:.8}
 .plates{display:flex;align-items:center;gap:4px;margin-top:12px;flex-wrap:wrap}
 .plates .rod{width:56px;height:10px;border-radius:5px;background:#a3a9b3;margin-right:4px}
-.plates .p{background:var(--blue);color:#fff;border-radius:6px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;width:28px}
+.plates .p{color:#fff;border-radius:6px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;width:28px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.p25{background:#d93030}.p20{background:#1f5fd6}.p15{background:#f2c230;color:#3a2e00!important}.p10{background:#2e9e4f}.p5{background:#fff;color:#222!important;box-shadow:inset 0 0 0 2px #c9ced6!important}.p2_5{background:#222}.p1_25{background:#b8bec7;color:#222!important}
+.hand{display:inline-block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--blue);background:var(--chip);border-radius:8px;padding:2px 7px}
 .plates .txt{margin-left:10px;color:var(--muted);font-size:14px}
 .sets{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .set{width:54px;height:54px;border-radius:50%;border:2px solid var(--line);background:var(--chip);font-size:19px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:transform .08s}
@@ -165,7 +167,7 @@ uk:{done:"Виконано {a} з {b} підходів", tTrain:"Тренува�
   leadS:"Відпочинок 3–4 хв. Перед першою вправою 3–4 розминочні підходи. Вага росте, лише якщо попередній силовий тиждень пройшов чисто.",
   leadV:"Відпочинок 2–3 хв. Перед першою вправою 3–4 розминочні підходи. У вправах без ваги лишай 1–2 повтори в запасі.",
   shoulder:"⚠️ Плече: жими робимо без болю. Біль у плечі (не втома м’язів) — зменш вагу або пропусти вправу.",
-  sets:["підхід","підходи","підходів"], reps:["повтор","повтори","повторів"], kg:"кг", perSide:"на кожен бік",
+  sets:["підхід","підходи","підходів"], reps:["повтор","повтори","повторів"], kg:"кг", perSide:"на кожен бік", perHand:"вага 1 гантелі · в кожній руці",
   plan:"план", auto:"авто", restore:"повернути", yourW:"твоя вага", enterW:"впиши — далі порахую сам",
   aM10:"авто: −10% від тижня {w}", aUp:"авто: тиждень {w} {a} + {b} (усе чисто)", aSame:"авто: як у тижні {w}", aNot:" (не всі підходи)", aFrom:"авто: з тижня {w}",
   doneIs:"✓ Тренування виконано · зняти", doneBtn:"Відмітити все тренування виконаним",
@@ -186,7 +188,7 @@ ru:{done:"Выполнено {a} из {b} подходов", tTrain:"Трени�
   leadS:"Отдых 3–4 мин. Перед первым упражнением 3–4 разминочных подхода. Вес растёт, только если предыдущая силовая неделя прошла чисто.",
   leadV:"Отдых 2–3 мин. Перед первым упражнением 3–4 разминочных подхода. В упражнениях без веса оставляй 1–2 повтора в запасе.",
   shoulder:"⚠️ Плечо: жимы делаем без боли. Боль в плече (не усталость мышц) — уменьши вес или пропусти упражнение.",
-  sets:["подход","подхода","подходов"], reps:["повтор","повтора","повторов"], kg:"кг", perSide:"на каждую сторону",
+  sets:["подход","подхода","подходов"], reps:["повтор","повтора","повторов"], kg:"кг", perSide:"на каждую сторону", perHand:"вес 1 гантели · в каждой руке",
   plan:"план", auto:"авто", restore:"вернуть", yourW:"твой вес", enterW:"впиши — дальше посчитаю сам",
   aM10:"авто: −10% от недели {w}", aUp:"авто: неделя {w} {a} + {b} (всё чисто)", aSame:"авто: как в неделе {w}", aNot:" (не все подходы)", aFrom:"авто: с недели {w}",
   doneIs:"✓ Тренировка выполнена · снять", doneBtn:"Отметить всю тренировку выполненной",
@@ -207,7 +209,7 @@ pl:{done:"Wykonano {a} z {b} serii", tTrain:"Trening", tPlan:"Plan i ciężary",
   leadS:"Przerwa 3–4 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. Ciężar rośnie tylko, jeśli poprzedni tydzień siłowy był czysty.",
   leadV:"Przerwa 2–3 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. W ćwiczeniach bez ciężaru zostaw 1–2 powtórzenia zapasu.",
   shoulder:"⚠️ Bark: wyciskania tylko bez bólu. Ból barku (nie zmęczenie mięśni) — zmniejsz ciężar lub pomiń ćwiczenie.",
-  sets:["seria","serie","serii"], reps:["powtórzenie","powtórzenia","powtórzeń"], kg:"kg", perSide:"na każdą stronę",
+  sets:["seria","serie","serii"], reps:["powtórzenie","powtórzenia","powtórzeń"], kg:"kg", perSide:"na każdą stronę", perHand:"waga 1 hantla · w każdej ręce",
   plan:"plan", auto:"auto", restore:"przywróć", yourW:"twój ciężar", enterW:"wpisz — dalej policzę sam",
   aM10:"auto: −10% z tygodnia {w}", aUp:"auto: tydzień {w} {a} + {b} (wszystko czysto)", aSame:"auto: jak w tygodniu {w}", aNot:" (nie wszystkie serie)", aFrom:"auto: z tygodnia {w}",
   doneIs:"✓ Trening wykonany · cofnij", doneBtn:"Oznacz cały trening jako wykonany",
@@ -228,7 +230,7 @@ en:{done:"Done {a} of {b} sets", tTrain:"Workout", tPlan:"Plan & weights", tFood
   leadS:"Rest 3–4 min. Do 3–4 warm-up sets before the first exercise. Weight goes up only if the previous strength week was clean.",
   leadV:"Rest 2–3 min. Do 3–4 warm-up sets before the first exercise. Where no weight is given, leave 1–2 reps in reserve.",
   shoulder:"⚠️ Shoulder: press only pain-free. Shoulder pain (not muscle fatigue) — lower the weight or skip the exercise.",
-  sets:["set","sets","sets"], reps:["rep","reps","reps"], kg:"kg", perSide:"per side",
+  sets:["set","sets","sets"], reps:["rep","reps","reps"], kg:"kg", perSide:"per side", perHand:"one dumbbell · in each hand",
   plan:"plan", auto:"auto", restore:"reset", yourW:"your weight", enterW:"enter it — I'll calculate the rest",
   aM10:"auto: −10% of week {w}", aUp:"auto: week {w} {a} + {b} (all clean)", aSame:"auto: same as week {w}", aNot:" (not all sets)", aFrom:"auto: from week {w}",
   doneIs:"✓ Workout done · undo", doneBtn:"Mark the whole workout done",
@@ -378,7 +380,7 @@ function nutrition(bw){
 }
 function plates(total, bar=20){
   let side=(total-bar)/2; if(side<=0) return [];
-  const out=[]; for(const p of [20,15,10,5,2.5,1.25]){ while(side>=p-1e-9){ out.push(p); side-=p; } }
+  const out=[]; for(const p of [25,20,15,10,5,2.5,1.25]){ while(side>=p-1e-9){ out.push(p); side-=p; } }
   return side>0.01 ? null : out;
 }
 
@@ -418,6 +420,7 @@ function firstOpen(id){ for(let wk=1;wk<=8;wk++) for(let d=1;d<=3;d++){ const [x
 
 /* ---- Авто-вага: вписав вагу там, де в плані «підбери» — наступні заняття рахуються самі ---- */
 const NO_PROGRESS = new Set(["Жим штанги одним кінцем (лендмайн)","Махи гантелями в сторони"]); // плече
+const DB = name => /гантел|Молотки/i.test(name);   // гантелі: вага однієї гантелі (в кожній руці)
 const stepOf = name => /гантел|Молотки/i.test(name) ? 2 : 2.5;
 function occBefore(id,name,wk,d){
   const out=[];
@@ -510,18 +513,18 @@ function trainHTML(){
       <div class="scheme">${e.sets} ${plural(e.sets,I.sets)} × ${e.reps} ${plural(e.reps,I.reps)}</div></div>`;
     if(base!=null){
       h += `<div class="wbox"><div class="wbig"><input type="number" inputmode="decimal" step="0.5" data-w="${key}" value="${cur}"></div>
-        <span class="kgl">${I.kg}</span>
+        <span class="kgl">${I.kg}</span>${DB(e.name)?`<span class="hand">${I.perHand}</span>`:""}
         <div class="steps"><button data-step="${key}" data-v="-${st}">−${kg(st)}</button><button data-step="${key}" data-v="${st}">+${kg(st)}</button></div>
         ${own!=null && own!==base ? `<div class="plan">${e.kg!=null?I.plan:I.auto}: <s>${kg(base)}</s> · <button data-reset="${key}" style="color:var(--blue);font-size:12.5px">${I.restore}</button></div>`
           : (auto.note ? `<div class="plan">${esc(auto.note)}</div>` : "")}</div>`;
     } else {
       h += `<div class="wbox wsmall"><input type="number" inputmode="decimal" step="0.5" data-w="${key}" value="${own??""}" placeholder="${I.kg}">
-        <span class="kgl">${own==null ? I.enterW : I.yourW}</span></div>`;
+        <span class="kgl">${own==null ? I.enterW : I.yourW}</span>${DB(e.name)?`<span class="hand">${I.perHand}</span>`:""}</div>`;
     }
     h += `</div>`;
     if(cur && BARBELL.has(e.name)){
       const p = plates(cur);
-      if(p && p.length) h += `<div class="plates"><span class="rod"></span>${p.map(x=>`<span class="p" style="height:${18+x*1.6}px">${kg(x)}</span>`).join("")}<span class="txt">${I.perSide}: ${p.map(kg).join(" + ")}</span></div>`;
+      if(p && p.length) h += `<div class="plates"><span class="rod"></span>${p.map(x=>`<span class="p p${String(x).replace(".","_")}" style="height:${18+x*1.6}px">${kg(x)}</span>`).join("")}<span class="txt">${I.perSide}: ${p.map(kg).join(" + ")}</span></div>`;
     }
     h += `<div class="sets">`;
     for(let j=0;j<e.sets;j++){ const on = s[off[i]+j]==="1"; h += `<button class="set ${on?"on":""}" data-set="${off[i]+j}">${e.reps}</button>`; }
