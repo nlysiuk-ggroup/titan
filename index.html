@@ -31,8 +31,23 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}
 .bar i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .3s}
 .prog .row{display:flex;justify-content:space-between;margin-top:8px;font-size:14.5px;opacity:.92}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.tabs button{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 4px;font-weight:600;font-size:15px;color:#fff}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;margin-top:14px}
+.tabs button[data-tab="awards"]{padding:10px 12px;white-space:nowrap}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg{background:var(--chip);border-radius:16px;padding:12px 8px 10px;text-align:center;position:relative}
+.bdg .ic{font-size:34px;line-height:1.1;display:block}
+.bdg b{display:block;font-size:13.5px;margin-top:6px;line-height:1.2}
+.bdg small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.25}
+.bdg.on{background:linear-gradient(160deg,#fff6d6,#ffe9a8);box-shadow:inset 0 0 0 2px #f2c230}
+.bdg:not(.on) .ic{filter:grayscale(1);opacity:.35}
+.bdg .pb{height:5px;border-radius:3px;background:var(--line);margin:7px 6px 0;overflow:hidden}
+.bdg .pb i{display:block;height:100%;background:var(--blue)}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .35s;z-index:50;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;width:max-content}
+#toast.show{transform:translate(-50%,0)}
+#toast .ic{font-size:34px}
+#toast small{display:block;color:var(--muted);font-size:12.5px}
+#toast b{font-size:15.5px}
+.tabs button{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 3px;font-weight:600;font-size:13.5px;color:#fff;line-height:1.2}
 .tabs button.on{background:#fff;color:var(--blue)}
 
 main{padding:16px 16px 120px;max-width:640px;margin:0 auto}
@@ -141,6 +156,7 @@ ul.rules li{margin:5px 0;font-size:15px}
     <button data-tab="train" class="on">Тренування</button>
     <button data-tab="plan">План і ваги</button>
     <button data-tab="food">Харчування</button>
+    <button data-tab="awards">🏆</button>
   </div>
 </header>
 <main id="main"><div class="loading">…</div></main>
@@ -167,7 +183,7 @@ uk:{done:"Виконано {a} з {b} підходів", tTrain:"Тренува�
   leadS:"Відпочинок 3–4 хв. Перед першою вправою 3–4 розминочні підходи. Вага росте, лише якщо попередній силовий тиждень пройшов чисто.",
   leadV:"Відпочинок 2–3 хв. Перед першою вправою 3–4 розминочні підходи. У вправах без ваги лишай 1–2 повтори в запасі.",
   shoulder:"⚠️ Плече: жими робимо без болю. Біль у плечі (не втома м’язів) — зменш вагу або пропусти вправу.",
-  sets:["підхід","підходи","підходів"], reps:["повтор","повтори","повторів"], kg:"кг", perSide:"на кожен бік", bar:"гриф", perHand:"вага 1 гантелі · в кожній руці",
+  sets:["підхід","підходи","підходів"], reps:["повтор","повтори","повторів"], kg:"кг", perSide:"на кожен бік", awH:"Нагороди", awNew:"🏅 Нова нагорода!", aw:{first_set:["Перший крок","Відміть перший підхід"],first_day:["Перше тренування","Заверши тренування повністю"],three_days:["Розгін","3 завершені тренування"],week:["Повний тиждень","Усі 3 тренування тижня"],str_week:["Силач","Повний силовий тиждень"],vol_week:["Витривалість","Повний об’ємний тиждень"],sets100:["Сотня","100 підходів"],sets250:["Машина","250 підходів"],pr:["Рекорд","Більше за план в основній вправі"],plus10:["+10 кг","Основна вправа на 10 кг важча за старт"],bench100:["Клуб 100","Жим лежа 100 кг"],half:["Півшляху","Тижні 1–4 повністю"],titan:["Титан","Усі 8 тижнів"]}, bar:"гриф", perHand:"вага 1 гантелі · в кожній руці",
   plan:"план", auto:"авто", restore:"повернути", yourW:"твоя вага", enterW:"впиши — далі порахую сам",
   aM10:"авто: −10% від тижня {w}", aUp:"авто: тиждень {w} {a} + {b} (усе чисто)", aSame:"авто: як у тижні {w}", aNot:" (не всі підходи)", aFrom:"авто: з тижня {w}",
   doneIs:"✓ Тренування виконано · зняти", doneBtn:"Відмітити все тренування виконаним",
@@ -188,7 +204,7 @@ ru:{done:"Выполнено {a} из {b} подходов", tTrain:"Трени�
   leadS:"Отдых 3–4 мин. Перед первым упражнением 3–4 разминочных подхода. Вес растёт, только если предыдущая силовая неделя прошла чисто.",
   leadV:"Отдых 2–3 мин. Перед первым упражнением 3–4 разминочных подхода. В упражнениях без веса оставляй 1–2 повтора в запасе.",
   shoulder:"⚠️ Плечо: жимы делаем без боли. Боль в плече (не усталость мышц) — уменьши вес или пропусти упражнение.",
-  sets:["подход","подхода","подходов"], reps:["повтор","повтора","повторов"], kg:"кг", perSide:"на каждую сторону", bar:"гриф", perHand:"вес 1 гантели · в каждой руке",
+  sets:["подход","подхода","подходов"], reps:["повтор","повтора","повторов"], kg:"кг", perSide:"на каждую сторону", awH:"Награды", awNew:"🏅 Новая награда!", aw:{first_set:["Первый шаг","Отметь первый подход"],first_day:["Первая тренировка","Заверши тренировку полностью"],three_days:["Разгон","3 завершённые тренировки"],week:["Полная неделя","Все 3 тренировки недели"],str_week:["Силач","Полная силовая неделя"],vol_week:["Выносливость","Полная объёмная неделя"],sets100:["Сотня","100 подходов"],sets250:["Машина","250 подходов"],pr:["Рекорд","Больше плана в основном упражнении"],plus10:["+10 кг","Основное упражнение на 10 кг тяжелее старта"],bench100:["Клуб 100","Жим лёжа 100 кг"],half:["Полпути","Недели 1–4 полностью"],titan:["Титан","Все 8 недель"]}, bar:"гриф", perHand:"вес 1 гантели · в каждой руке",
   plan:"план", auto:"авто", restore:"вернуть", yourW:"твой вес", enterW:"впиши — дальше посчитаю сам",
   aM10:"авто: −10% от недели {w}", aUp:"авто: неделя {w} {a} + {b} (всё чисто)", aSame:"авто: как в неделе {w}", aNot:" (не все подходы)", aFrom:"авто: с недели {w}",
   doneIs:"✓ Тренировка выполнена · снять", doneBtn:"Отметить всю тренировку выполненной",
@@ -209,7 +225,7 @@ pl:{done:"Wykonano {a} z {b} serii", tTrain:"Trening", tPlan:"Plan i ciężary",
   leadS:"Przerwa 3–4 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. Ciężar rośnie tylko, jeśli poprzedni tydzień siłowy był czysty.",
   leadV:"Przerwa 2–3 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. W ćwiczeniach bez ciężaru zostaw 1–2 powtórzenia zapasu.",
   shoulder:"⚠️ Bark: wyciskania tylko bez bólu. Ból barku (nie zmęczenie mięśni) — zmniejsz ciężar lub pomiń ćwiczenie.",
-  sets:["seria","serie","serii"], reps:["powtórzenie","powtórzenia","powtórzeń"], kg:"kg", perSide:"na każdą stronę", bar:"gryf", perHand:"waga 1 hantla · w każdej ręce",
+  sets:["seria","serie","serii"], reps:["powtórzenie","powtórzenia","powtórzeń"], kg:"kg", perSide:"na każdą stronę", awH:"Odznaki", awNew:"🏅 Nowa odznaka!", aw:{first_set:["Pierwszy krok","Odhacz pierwszą serię"],first_day:["Pierwszy trening","Ukończ cały trening"],three_days:["Rozpęd","3 ukończone treningi"],week:["Pełny tydzień","Wszystkie 3 treningi tygodnia"],str_week:["Siłacz","Pełny tydzień siłowy"],vol_week:["Wytrzymałość","Pełny tydzień objętościowy"],sets100:["Setka","100 serii"],sets250:["Maszyna","250 serii"],pr:["Rekord","Więcej niż plan w głównym ćwiczeniu"],plus10:["+10 kg","Główne ćwiczenie 10 kg cięższe niż na starcie"],bench100:["Klub 100","Wyciskanie leżąc 100 kg"],half:["Półmetek","Tygodnie 1–4 w całości"],titan:["Tytan","Wszystkie 8 tygodni"]}, bar:"gryf", perHand:"waga 1 hantla · w każdej ręce",
   plan:"plan", auto:"auto", restore:"przywróć", yourW:"twój ciężar", enterW:"wpisz — dalej policzę sam",
   aM10:"auto: −10% z tygodnia {w}", aUp:"auto: tydzień {w} {a} + {b} (wszystko czysto)", aSame:"auto: jak w tygodniu {w}", aNot:" (nie wszystkie serie)", aFrom:"auto: z tygodnia {w}",
   doneIs:"✓ Trening wykonany · cofnij", doneBtn:"Oznacz cały trening jako wykonany",
@@ -230,7 +246,7 @@ en:{done:"Done {a} of {b} sets", tTrain:"Workout", tPlan:"Plan & weights", tFood
   leadS:"Rest 3–4 min. Do 3–4 warm-up sets before the first exercise. Weight goes up only if the previous strength week was clean.",
   leadV:"Rest 2–3 min. Do 3–4 warm-up sets before the first exercise. Where no weight is given, leave 1–2 reps in reserve.",
   shoulder:"⚠️ Shoulder: press only pain-free. Shoulder pain (not muscle fatigue) — lower the weight or skip the exercise.",
-  sets:["set","sets","sets"], reps:["rep","reps","reps"], kg:"kg", perSide:"per side", bar:"bar", perHand:"one dumbbell · in each hand",
+  sets:["set","sets","sets"], reps:["rep","reps","reps"], kg:"kg", perSide:"per side", awH:"Awards", awNew:"🏅 New award!", aw:{first_set:["First step","Tick your first set"],first_day:["First workout","Finish a whole workout"],three_days:["Warming up","3 finished workouts"],week:["Full week","All 3 workouts of a week"],str_week:["Strongman","A full strength week"],vol_week:["Endurance","A full volume week"],sets100:["Hundred","100 sets"],sets250:["Machine","250 sets"],pr:["Record","Beat the plan on a main lift"],plus10:["+10 kg","A main lift 10 kg above your start"],bench100:["100 Club","Bench press 100 kg"],half:["Halfway","Weeks 1–4 complete"],titan:["Titan","All 8 weeks"]}, bar:"bar", perHand:"one dumbbell · in each hand",
   plan:"plan", auto:"auto", restore:"reset", yourW:"your weight", enterW:"enter it — I'll calculate the rest",
   aM10:"auto: −10% of week {w}", aUp:"auto: week {w} {a} + {b} (all clean)", aSame:"auto: same as week {w}", aNot:" (not all sets)", aFrom:"auto: from week {w}",
   doneIs:"✓ Workout done · undo", doneBtn:"Mark the whole workout done",
@@ -470,7 +486,7 @@ function renderHeader(){
   $("#progTxt").textContent = fill(I.done,{a,b});
   $("#progPct").textContent = (b? Math.round(a/b*100) : 0)+"%";
   document.querySelectorAll("#tabs button").forEach(x=>{ x.classList.toggle("on", x.dataset.tab===S.tab);
-    x.textContent = {train:I.tTrain, plan:I.tPlan, food:I.tFood}[x.dataset.tab]; });
+    x.textContent = x.dataset.tab==="awards" ? "🏆 "+earned(S.active).length : {train:I.tTrain, plan:I.tPlan, food:I.tFood}[x.dataset.tab]; });
 }
 
 function render(){
@@ -479,10 +495,12 @@ function render(){
   const m = $("#main");
   if(S.tab==="train") m.innerHTML = trainHTML();
   else if(S.tab==="plan") m.innerHTML = planHTML();
-  else m.innerHTML = foodHTML();
+  else if(S.tab==="food") m.innerHTML = foodHTML();
+  else m.innerHTML = awardsHTML();
   if(S.tab==="train"){ const on=document.querySelector(".wk.on"), c=on && on.parentElement;
     if(c) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth)/2; }
   window.scrollTo(0, y);
+  checkNew();
 }
 
 function trainHTML(){
@@ -566,6 +584,75 @@ function foodHTML(){
     <div class="sec"><h2>${I.recH}</h2><ul class="rules">${I.rec.map(r=>`<li>${r}</li>`).join("")}</ul></div>`;
 }
 
+/* ================= Нагороди ================= */
+function stats(id){
+  const w=weightsOf(id), nw=norm(w);
+  let sets=0, days=0, weeks=0, strW=0, volW=0, firstHalf=true, pr=false;
+  const best={};   // найбільша вага з усіма відміченими підходами
+  for(let wk=1;wk<=8;wk++){
+    let wd=0;
+    for(let d=1;d<=3;d++){
+      const list=workout(w,wk,d), off=offsets(list), s=setStr(id,wk,d);
+      const n=(s.match(/1/g)||[]).length; sets+=n;
+      if(n===s.length){ days++; wd++; }
+      list.forEach((e,i)=>{
+        if(!MAIN.has(e.name) || e.kg==null) return;
+        if(s.substr(off[i],e.sets).includes("0")) return;
+        const k=effW(id,wk,d,i).kg;
+        best[e.name]=Math.max(best[e.name]||0,k);
+        const own=D(id).w[wk+"-"+d+"-"+i]; if(own!=null && own>e.kg) pr=true;
+      });
+    }
+    if(wd===3){ weeks++; isStr(wk)?strW++:volW++; } else if(wk<=4) firstHalf=false;
+  }
+  const start={"Жим лежа":nw.bench,"Присід зі штангою на плечах":nw.squat,"Станова тяга":nw.dead,"Жим штанги стоячи":nw.ohp};
+  let gain=0; for(const n in start) if(best[n]&&start[n]) gain=Math.max(gain,best[n]-start[n]);
+  return {sets,days,weeks,strW,volW,firstHalf,pr,gain,bench:best["Жим лежа"]||0};
+}
+// [ключ, значок, поточне, ціль]
+function badgeList(id){
+  const s=stats(id);
+  return [
+    ["first_set","🎯",Math.min(s.sets,1),1],
+    ["first_day","🏁",Math.min(s.days,1),1],
+    ["three_days","🔥",Math.min(s.days,3),3],
+    ["week","📅",Math.min(s.weeks,1),1],
+    ["str_week","💪",Math.min(s.strW,1),1],
+    ["vol_week","🌊",Math.min(s.volW,1),1],
+    ["sets100","💯",Math.min(s.sets,100),100],
+    ["sets250","⚡",Math.min(s.sets,250),250],
+    ["pr","🦾",s.pr?1:0,1],
+    ["plus10","📈",Math.min(Math.max(s.gain,0),10),10],
+    ["bench100","🏋️",Math.min(s.bench,100),100],
+    ["half","🥈",s.firstHalf&&s.weeks>=4?1:0,1],
+    ["titan","👑",s.weeks,8]
+  ];
+}
+const earned = id => badgeList(id).filter(b=>b[2]>=b[3]).map(b=>b[0]);
+function awardsHTML(){
+  const L=badgeList(S.active), n=L.filter(b=>b[2]>=b[3]).length;
+  return `<div class="sec"><h2>${I.awH} · ${n} / ${L.length}</h2><div class="badges">${L.map(([k,ic,c,t])=>{
+    const on=c>=t, [name,desc]=I.aw[k];
+    return `<div class="bdg ${on?"on":""}"><span class="ic">${ic}</span><b>${esc(name)}</b><small>${esc(desc)}</small>${
+      !on && t>1 ? `<div class="pb"><i style="width:${Math.round(c/t*100)}%"></i></div><small>${kg(c)} / ${kg(t)}</small>` : ""}</div>`;
+  }).join("")}</div></div>`;
+}
+let toastT=null;
+function checkNew(){
+  const id=S.active, have=D(id).badges; if(!have) return;
+  const fresh=earned(id).filter(k=>!have.includes(k));
+  if(!fresh.length) return;
+  D(id).badges=have.concat(fresh); save(id);
+  const L=badgeList(id), b=L.find(x=>x[0]===fresh[fresh.length-1]);
+  let el=$("#toast"); if(!el){ el=document.createElement("div"); el.id="toast"; document.body.appendChild(el); }
+  el.innerHTML=`<span class="ic">${b[1]}</span><div><small>${I.awNew}</small><b>${esc(I.aw[b[0]][0])}</b></div>`;
+  el.onclick=()=>{ el.classList.remove("show"); S.tab="awards"; render(); window.scrollTo(0,0); };
+  requestAnimationFrame(()=>el.classList.add("show"));
+  haptic("ok"); try{ navigator.vibrate && navigator.vibrate([60,40,120]); }catch(e){}
+  renderHeader();
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),3500);
+}
+
 /* ================= Події ================= */
 document.addEventListener("click", ev=>{
   const t = ev.target.closest("button"); if(!t || !S.active) return;
@@ -646,6 +733,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
   const d = await store.get(["t_"+lock]);
   try{ if(d["t_"+lock]) S.data[lock]=JSON.parse(d["t_"+lock]); }catch(e){}
   D(lock);
+  if(!D(lock).badges) D(lock).badges = earned(lock);   // старий прогрес — без залпу сповіщень
   S.active = lock;
   render();
 })();
