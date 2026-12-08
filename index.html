@@ -61,6 +61,9 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .aibtn.wide{grid-column:1/-1;background:var(--chip);color:var(--ink)}
 .aisub{margin:14px 0 0;font-weight:700;font-size:14px;color:var(--muted)}
 .awhint{margin:-2px 0 12px;font-size:14px;color:var(--muted)}
+.home{gap:8px;margin-top:12px}
+.homeAdd{flex:1;border:0;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.18);color:#fff;font:700 14px Manrope,sans-serif;text-align:left;cursor:pointer}
+.homeX{border:0;border-radius:12px;width:40px;background:rgba(255,255,255,.12);color:#fff;font-size:15px;cursor:pointer}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .35s;z-index:50;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;width:max-content}
 #toast.show{transform:translate(-50%,0)}
 #toast .ic{font-size:34px}
@@ -175,6 +178,7 @@ ul.rules li{margin:5px 0;font-size:15px}
     <div class="bar"><i id="barFill" style="width:0"></i></div>
     <div class="row"><span id="progTxt">…</span><span id="progPct"></span></div>
   </div>
+  <div class="home" id="home" style="display:none"></div>
   <div class="tabs" id="tabs">
     <button data-tab="train" class="on">Тренування</button>
     <button data-tab="plan">План і ваги</button>
@@ -201,7 +205,7 @@ const LANG = (() => {
 })();
 document.documentElement.lang = LANG;
 const I = {
-uk:{done:"Виконано {a} з {b} підходів", tTrain:"Тренування", tPlan:"План і ваги", tFood:"Харчування", sub:"Титан, 8 тижнів",
+uk:{homeBtn:"📲 Додати на головний екран телефона", done:"Виконано {a} з {b} підходів", tTrain:"Тренування", tPlan:"План і ваги", tFood:"Харчування", sub:"Титан, 8 тижнів",
   strS:"сила", volS:"об’єм", days:["Пн","Ср","Пт"], daysL:["Понеділок","Середа","П'ятниця"], week:"Тиждень",
   str:"Силовий", vol:"Об’ємний",
   leadS:"Відпочинок 3–4 хв. Перед першою вправою 3–4 розминочні підходи. Вага росте, лише якщо попередній силовий тиждень пройшов чисто.",
@@ -222,7 +226,7 @@ uk:{done:"Виконано {a} з {b} підходів", tTrain:"Тренува�
   foodNeed:"Вкажи вагу тіла у вкладці «План і ваги».", kMaint:"ккал на підтримці", kDef:"ккал, легкий дефіцит", kProt:"білка на день (1,6–2 г/кг)", g:"г", sleepV:"7–8 год", sleep:"сну",
   foodN:"Це груба оцінка — звіряй зі своєю вагою за 2–3 тижні.", recH:"Відновлення", rec:["Між тренуваннями мінімум доба відпочинку, тому Пн, Ср, Пт.","Відновлення важить не менше за самі тренування."], cm:"см",
   h:{pick:"Підбери вагу на {n} повторів", curlUp:"+2,5 кг кожен силовий тиждень, якщо все чисто", mod:"Помірна вага", front:"Орієнтир {a}–{b} кг (65–70% від присіду)", light:"Легка вага, акуратна техніка", pullW:"Додаткову вагу підбери в тижні 1", bw:"З власною вагою", curl10:"На 10% менше, ніж у тижні {w}", rdl:"+5 кг, лише коли всі повтори вийшли із запасом 1–2", lm:"Легка вага, без болю; підбери в тижні 1", lat:"Легка вага, без болю"}},
-ru:{done:"Выполнено {a} из {b} подходов", tTrain:"Тренировка", tPlan:"План и веса", tFood:"Питание", sub:"Титан, 8 недель",
+ru:{homeBtn:"📲 Добавить на главный экран телефона", done:"Выполнено {a} из {b} подходов", tTrain:"Тренировка", tPlan:"План и веса", tFood:"Питание", sub:"Титан, 8 недель",
   strS:"сила", volS:"объём", days:["Пн","Ср","Пт"], daysL:["Понедельник","Среда","Пятница"], week:"Неделя",
   str:"Силовая", vol:"Объёмная",
   leadS:"Отдых 3–4 мин. Перед первым упражнением 3–4 разминочных подхода. Вес растёт, только если предыдущая силовая неделя прошла чисто.",
@@ -243,7 +247,7 @@ ru:{done:"Выполнено {a} из {b} подходов", tTrain:"Трени�
   foodNeed:"Укажи вес тела во вкладке «План и веса».", kMaint:"ккал на поддержании", kDef:"ккал, лёгкий дефицит", kProt:"белка в день (1,6–2 г/кг)", g:"г", sleepV:"7–8 ч", sleep:"сна",
   foodN:"Это грубая оценка — сверяй со своим весом через 2–3 недели.", recH:"Восстановление", rec:["Между тренировками минимум сутки отдыха, поэтому Пн, Ср, Пт.","Восстановление важно не меньше самих тренировок."], cm:"см",
   h:{pick:"Подбери вес на {n} повторений", curlUp:"+2,5 кг каждую силовую неделю, если всё чисто", mod:"Умеренный вес", front:"Ориентир {a}–{b} кг (65–70% от приседа)", light:"Лёгкий вес, аккуратная техника", pullW:"Дополнительный вес подбери в неделе 1", bw:"С собственным весом", curl10:"На 10% меньше, чем в неделе {w}", rdl:"+5 кг, только когда все повторы вышли с запасом 1–2", lm:"Лёгкий вес, без боли; подбери в неделе 1", lat:"Лёгкий вес, без боли"}},
-pl:{done:"Wykonano {a} z {b} serii", tTrain:"Trening", tPlan:"Plan i ciężary", tFood:"Odżywianie", sub:"Tytan, 8 tygodni",
+pl:{homeBtn:"📲 Dodaj na ekran główny telefonu", done:"Wykonano {a} z {b} serii", tTrain:"Trening", tPlan:"Plan i ciężary", tFood:"Odżywianie", sub:"Tytan, 8 tygodni",
   strS:"siła", volS:"obj.", days:["Pon","Śr","Pt"], daysL:["Poniedziałek","Środa","Piątek"], week:"Tydzień",
   str:"Siłowy", vol:"Objętościowy",
   leadS:"Przerwa 3–4 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. Ciężar rośnie tylko, jeśli poprzedni tydzień siłowy był czysty.",
@@ -264,7 +268,7 @@ pl:{done:"Wykonano {a} z {b} serii", tTrain:"Trening", tPlan:"Plan i ciężary",
   foodNeed:"Podaj masę ciała w zakładce „Plan i ciężary”.", kMaint:"kcal na utrzymanie", kDef:"kcal, lekki deficyt", kProt:"białka dziennie (1,6–2 g/kg)", g:"g", sleepV:"7–8 h", sleep:"snu",
   foodN:"To zgrubne oszacowanie — porównaj ze swoją wagą po 2–3 tygodniach.", recH:"Regeneracja", rec:["Między treningami co najmniej doba przerwy, dlatego Pon, Śr, Pt.","Regeneracja jest tak samo ważna jak trening."], cm:"cm",
   h:{pick:"Dobierz ciężar na {n} powtórzeń", curlUp:"+2,5 kg co tydzień siłowy, jeśli wszystko czysto", mod:"Umiarkowany ciężar", front:"Orientacyjnie {a}–{b} kg (65–70% przysiadu)", light:"Lekki ciężar, staranna technika", pullW:"Dodatkowy ciężar dobierz w tygodniu 1", bw:"Z masą ciała", curl10:"10% mniej niż w tygodniu {w}", rdl:"+5 kg tylko, gdy wszystkie powtórzenia wyszły z zapasem 1–2", lm:"Lekki ciężar, bez bólu; dobierz w tygodniu 1", lat:"Lekki ciężar, bez bólu"}},
-en:{done:"Done {a} of {b} sets", tTrain:"Workout", tPlan:"Plan & weights", tFood:"Nutrition", sub:"Titan, 8 weeks",
+en:{homeBtn:"📲 Add to your phone's home screen", done:"Done {a} of {b} sets", tTrain:"Workout", tPlan:"Plan & weights", tFood:"Nutrition", sub:"Titan, 8 weeks",
   strS:"str", volS:"vol", days:["Mon","Wed","Fri"], daysL:["Monday","Wednesday","Friday"], week:"Week",
   str:"Strength", vol:"Volume",
   leadS:"Rest 3–4 min. Do 3–4 warm-up sets before the first exercise. Weight goes up only if the previous strength week was clean.",
@@ -331,15 +335,17 @@ const PRESETS = {
   vi:    {name:"Vi",    w:{bench:100, squat:120, dead:120, ohp:55, rdl:70, bodyweight:93}},
   nazar: {name:"Nazar", w:{bench:60,  squat:90,  dead:95,  bodyweight:88, height:178, shoulder:true}}
 };
-(function fromUrl(){
-  const q = new URLSearchParams(location.search), a = q.get("a"), ws = q.get("w");
+function fromQuery(qs){
+  const q = new URLSearchParams(qs), a = q.get("a"), ws = q.get("w");
   if(!a || !ws) return;
   const v = ws.split(",").map(x => x==="" ? null : parseFloat(x));
   if(!(v[0]>0 && v[1]>0 && v[2]>0)) return;
   const w = {bench:v[0], squat:v[1], dead:v[2]};
   if(v[3]) w.ohp=v[3]; if(v[4]) w.rdl=v[4]; if(v[5]) w.bodyweight=v[5]; if(v[6]) w.shoulder=true; if(v[7]) w.height=v[7];
   PRESETS[a] = {name: q.get("n") || a, w};
-})();
+  return a;
+}
+const URL_PROF = fromQuery(location.search);
 const BARBELL = new Set(["Жим лежа","Присід зі штангою на плечах","Станова тяга","Жим штанги стоячи",
   "Румунська тяга","Жим лежа вузьким хватом","Фронтальний присід","Штанга на біцепс стоячи",
   "Тяга штанги до пояса в нахилі","Французький жим зі штангою","Жим лежа на похилій лаві"]);
@@ -774,7 +780,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-08f";
+const APP_VER = "2026-12-08g";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
@@ -792,6 +798,9 @@ const APP_VER = "2026-12-08f";
   const qp = new URLSearchParams(location.search).get("a") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
   const v = await store.get(["t_lock"]);
   // програма закріплюється за людиною при першому відкритті з бота і більше не змінюється
+  // профіль із посилання бота зберігаємо — ярлик на головному екрані може відкрити додаток без параметрів
+  if(URL_PROF) store.set("t_q", location.search);
+  else if(v.t_lock && !PRESETS[v.t_lock]){ const q = await store.get(["t_q"]); if(q.t_q) fromQuery(q.t_q); }
   let lock = v.t_lock && PRESETS[v.t_lock] ? v.t_lock : null;
   if(!lock && PRESETS[qp]){ lock = qp; store.set("t_lock", lock); }
   if(!lock){
@@ -805,7 +814,21 @@ const APP_VER = "2026-12-08f";
   if(!D(lock).badges) D(lock).badges = earned(lock);   // старий прогрес — без залпу сповіщень
   S.active = lock;
   render();
+  homeBanner();
 })();
+
+/* ===== Ярлик на головному екрані телефона ===== */
+function homeBanner(){
+  if(!tg || !tg.addToHomeScreen || !tg.isVersionAtLeast || !tg.isVersionAtLeast("8.0")) return;
+  const el = $("#home");
+  const show = () => { el.innerHTML = `<button class="homeAdd" id="homeAdd">${I.homeBtn}</button><button class="homeX" id="homeX" aria-label="✕">✕</button>`;
+    el.style.display="flex";
+    $("#homeAdd").onclick = () => { haptic(); try{ tg.addToHomeScreen(); }catch(e){} };
+    $("#homeX").onclick = () => { el.style.display="none"; store.set("t_homeX","1"); }; };
+  try{ tg.onEvent("homeScreenAdded", () => { el.style.display="none"; haptic("ok"); }); }catch(e){}
+  store.get(["t_homeX"]).then(v => { if(v.t_homeX) return;
+    try{ tg.checkHomeScreenStatus(st => { if(st!=="added" && st!=="unsupported") show(); }); }catch(e){ show(); } });
+}
 </script>
 </body>
 </html>
