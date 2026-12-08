@@ -25,8 +25,9 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .athletes{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:8px}
 .athletes button{border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:10px 8px;font-weight:600;font-size:17px;color:#fff}
 .athletes button.on{background:#fff;color:var(--blue);border-color:#fff}
-.who{display:flex;align-items:center;gap:10px;font-family:Oswald,sans-serif;font-size:24px;font-weight:600}
-.who small{font-family:Inter,sans-serif;font-size:13px;font-weight:500;opacity:.8}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:0;font-family:Oswald,sans-serif;font-size:24px;font-weight:600}
+.who .nm{white-space:nowrap}
+.who small{white-space:nowrap;font-family:Inter,sans-serif;font-size:13px;font-weight:500;opacity:.8}
 .prog{margin-top:14px}
 .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}
 .bar i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .3s}
@@ -134,11 +135,11 @@ ul.rules li{margin:5px 0;font-size:15px}
 .kpi span{font-size:13px;color:var(--muted)}
 
 /* timer */
-.timer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;z-index:5}
-.timer .t{font-family:Oswald,sans-serif;font-weight:700;font-size:40px;min-width:96px;font-variant-numeric:tabular-nums}
+.timer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px;z-index:5}
+.timer .t{flex:1;font-family:Oswald,sans-serif;font-weight:700;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
 .timer .t.run{color:var(--blue)}
 .timer .t.end{color:var(--green)}
-.timer .msg{flex:1;color:var(--muted);font-size:14px;line-height:1.3}
+.timer .msg{order:-1;flex:1 1 100%;color:var(--muted);font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .timer .b30{border:2px solid var(--line);background:var(--chip);border-radius:12px;padding:10px 12px;font-weight:600}
 .timer .go{background:var(--blue);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;min-width:84px}
 .timer .go.stop{background:#111827}
@@ -162,7 +163,7 @@ ul.rules li{margin:5px 0;font-size:15px}
 <main id="main"><div class="loading">…</div></main>
 <div class="timer">
   <div class="t" id="tTime">0:00</div>
-  <div class="msg" id="tMsg">Відміть підхід, і таймер відпочинку запуститься сам</div>
+  <div class="msg" id="tMsg"></div>
   <button class="b30" id="tPlus">+30</button>
   <button class="go" id="tGo">Старт</button>
 </div>
@@ -187,7 +188,7 @@ uk:{done:"Виконано {a} з {b} підходів", tTrain:"Тренува�
   plan:"план", auto:"авто", restore:"повернути", yourW:"твоя вага", enterW:"впиши — далі порахую сам",
   aM10:"авто: −10% від тижня {w}", aUp:"авто: тиждень {w} {a} + {b} (усе чисто)", aSame:"авто: як у тижні {w}", aNot:" (не всі підходи)", aFrom:"авто: з тижня {w}",
   doneIs:"✓ Тренування виконано · зняти", doneBtn:"Відмітити все тренування виконаним",
-  tIdle:"Відміть підхід, і таймер відпочинку запуститься сам", tRun:"Відпочинок. Наступний підхід, коли таймер дійде до нуля", tEnd:"Час! Наступний підхід 💪", start:"Старт", stop:"Стоп",
+  tIdle:"Відміть підхід — таймер стартує сам", tRun:"Відпочинь. Наступний підхід — на нулі", tEnd:"Час! Наступний підхід 💪", start:"Старт", stop:"Стоп",
   lockH:"🔒 Програма відкривається через бота", lockP:"Відкрий @Titan_trening_bot у Telegram і натисни «Програма».",
   startH:"Стартові ваги", fBench:"Жим лежа, 4×4", fSquat:"Присід, 4×4", fDead:"Станова, 4×4", fOhp:"Жим стоячи, 4×4", fRdl:"Румунська, старт 3×10", fBw:"Вага тіла, кг", noOhp:"не робимо (плече)",
   startP:"Від цих чисел рахуються всі 8 тижнів. Якщо силовий тиждень пройшов не чисто, зменш стартову вагу.",
@@ -208,7 +209,7 @@ ru:{done:"Выполнено {a} из {b} подходов", tTrain:"Трени�
   plan:"план", auto:"авто", restore:"вернуть", yourW:"твой вес", enterW:"впиши — дальше посчитаю сам",
   aM10:"авто: −10% от недели {w}", aUp:"авто: неделя {w} {a} + {b} (всё чисто)", aSame:"авто: как в неделе {w}", aNot:" (не все подходы)", aFrom:"авто: с недели {w}",
   doneIs:"✓ Тренировка выполнена · снять", doneBtn:"Отметить всю тренировку выполненной",
-  tIdle:"Отметь подход, и таймер отдыха запустится сам", tRun:"Отдых. Следующий подход, когда таймер дойдёт до нуля", tEnd:"Время! Следующий подход 💪", start:"Старт", stop:"Стоп",
+  tIdle:"Отметь подход — таймер стартует сам", tRun:"Отдыхай. Следующий подход — на нуле", tEnd:"Время! Следующий подход 💪", start:"Старт", stop:"Стоп",
   lockH:"🔒 Программа открывается через бота", lockP:"Открой @Titan_trening_bot в Telegram и нажми «Программа».",
   startH:"Стартовые веса", fBench:"Жим лёжа, 4×4", fSquat:"Присед, 4×4", fDead:"Становая, 4×4", fOhp:"Жим стоя, 4×4", fRdl:"Румынская, старт 3×10", fBw:"Вес тела, кг", noOhp:"не делаем (плечо)",
   startP:"От этих чисел считаются все 8 недель. Если силовая неделя прошла не чисто, уменьши стартовый вес.",
@@ -229,7 +230,7 @@ pl:{done:"Wykonano {a} z {b} serii", tTrain:"Trening", tPlan:"Plan i ciężary",
   plan:"plan", auto:"auto", restore:"przywróć", yourW:"twój ciężar", enterW:"wpisz — dalej policzę sam",
   aM10:"auto: −10% z tygodnia {w}", aUp:"auto: tydzień {w} {a} + {b} (wszystko czysto)", aSame:"auto: jak w tygodniu {w}", aNot:" (nie wszystkie serie)", aFrom:"auto: z tygodnia {w}",
   doneIs:"✓ Trening wykonany · cofnij", doneBtn:"Oznacz cały trening jako wykonany",
-  tIdle:"Zaznacz serię, a minutnik przerwy włączy się sam", tRun:"Przerwa. Następna seria, gdy minutnik dojdzie do zera", tEnd:"Czas! Następna seria 💪", start:"Start", stop:"Stop",
+  tIdle:"Zaznacz serię — minutnik ruszy sam", tRun:"Odpocznij. Następna seria — na zerze", tEnd:"Czas! Następna seria 💪", start:"Start", stop:"Stop",
   lockH:"🔒 Program otwiera się przez bota", lockP:"Otwórz @Titan_trening_bot w Telegramie i naciśnij „Program”.",
   startH:"Ciężary startowe", fBench:"Wyciskanie leżąc, 4×4", fSquat:"Przysiad, 4×4", fDead:"Martwy ciąg, 4×4", fOhp:"Wyciskanie stojąc, 4×4", fRdl:"Rumuński, start 3×10", fBw:"Masa ciała, kg", noOhp:"pomijamy (bark)",
   startP:"Od tych liczb liczone jest wszystkie 8 tygodni. Jeśli tydzień siłowy nie był czysty, zmniejsz ciężar startowy.",
@@ -250,7 +251,7 @@ en:{done:"Done {a} of {b} sets", tTrain:"Workout", tPlan:"Plan & weights", tFood
   plan:"plan", auto:"auto", restore:"reset", yourW:"your weight", enterW:"enter it — I'll calculate the rest",
   aM10:"auto: −10% of week {w}", aUp:"auto: week {w} {a} + {b} (all clean)", aSame:"auto: same as week {w}", aNot:" (not all sets)", aFrom:"auto: from week {w}",
   doneIs:"✓ Workout done · undo", doneBtn:"Mark the whole workout done",
-  tIdle:"Tick a set and the rest timer starts automatically", tRun:"Rest. Next set when the timer hits zero", tEnd:"Time! Next set 💪", start:"Start", stop:"Stop",
+  tIdle:"Tick a set — the timer starts itself", tRun:"Rest. Next set at zero", tEnd:"Time! Next set 💪", start:"Start", stop:"Stop",
   lockH:"🔒 Open the program from the bot", lockP:"Open @Titan_trening_bot in Telegram and tap “Program”.",
   startH:"Starting weights", fBench:"Bench press, 4×4", fSquat:"Squat, 4×4", fDead:"Deadlift, 4×4", fOhp:"Overhead press, 4×4", fRdl:"Romanian DL, start 3×10", fBw:"Body weight, kg", noOhp:"skipped (shoulder)",
   startP:"All 8 weeks are calculated from these numbers. If a strength week wasn't clean, lower the starting weight.",
@@ -480,7 +481,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&
 function haptic(t){ try{ tg && tg.HapticFeedback && (t==="ok"? tg.HapticFeedback.notificationOccurred("success") : tg.HapticFeedback.impactOccurred(t||"light")); }catch(e){} }
 
 function renderHeader(){
-  $("#athletes").innerHTML = `<div class="who">💪 ${esc(PRESETS[S.active].name)} <small>· ${esc(I.sub)}</small></div>`;
+  $("#athletes").innerHTML = `<div class="who"><span class="nm">💪 ${esc(PRESETS[S.active].name)}</span><small>· ${esc(I.sub)}</small></div>`;
   const [a,b] = totalDone(S.active);
   $("#barFill").style.width = (b? a/b*100 : 0)+"%";
   $("#progTxt").textContent = fill(I.done,{a,b});
@@ -719,7 +720,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-08b";
+const APP_VER = "2026-12-08c";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
