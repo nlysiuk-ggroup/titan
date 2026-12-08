@@ -474,12 +474,15 @@ function renderHeader(){
 }
 
 function render(){
+  const y = window.scrollY;   // зберегти місце на сторінці — не стрибати вгору
   renderHeader();
   const m = $("#main");
   if(S.tab==="train") m.innerHTML = trainHTML();
   else if(S.tab==="plan") m.innerHTML = planHTML();
   else m.innerHTML = foodHTML();
-  if(S.tab==="train"){ const on=document.querySelector(".wk.on"); on && on.scrollIntoView({inline:"center",block:"nearest"}); }
+  if(S.tab==="train"){ const on=document.querySelector(".wk.on"), c=on && on.parentElement;
+    if(c) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth)/2; }
+  window.scrollTo(0, y);
 }
 
 function trainHTML(){
