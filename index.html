@@ -25,6 +25,8 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .athletes{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:8px}
 .athletes button{border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:10px 8px;font-weight:600;font-size:17px;color:#fff}
 .athletes button.on{background:#fff;color:var(--blue);border-color:#fff}
+.who{display:flex;align-items:center;gap:10px;font-family:Oswald,sans-serif;font-size:24px;font-weight:600}
+.who small{font-family:Inter,sans-serif;font-size:13px;font-weight:500;opacity:.8}
 .prog{margin-top:14px}
 .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}
 .bar i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .3s}
@@ -139,7 +141,7 @@ ul.rules li{margin:5px 0;font-size:15px}
     <button data-tab="food">Харчування</button>
   </div>
 </header>
-<main id="main"><div class="loading">Завантаження…</div></main>
+<main id="main"><div class="loading">…</div></main>
 <div class="timer">
   <div class="t" id="tTime">0:00</div>
   <div class="msg" id="tMsg">Відміть підхід, і таймер відпочинку запуститься сам</div>
@@ -148,13 +150,154 @@ ul.rules li{margin:5px 0;font-size:15px}
 </div>
 
 <script>
-/* ================= Програма (та сама логіка, що й у боті) ================= */
+/* ================= Мова (як у Telegram: uk, ru, pl, інакше en) ================= */
+const tg = window.Telegram && window.Telegram.WebApp;
+const LANG = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  const c = (q || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "en").slice(0,2).toLowerCase();
+  return ["uk","ru","pl"].includes(c) ? c : "en";
+})();
+document.documentElement.lang = LANG;
+const I = {
+uk:{done:"Виконано {a} з {b} підходів", tTrain:"Тренування", tPlan:"План і ваги", tFood:"Харчування", sub:"Титан, 8 тижнів",
+  strS:"сила", volS:"об’єм", days:["Пон","Сер","П’я"], daysL:["Понеділок","Середа","П'ятниця"], week:"Тиждень",
+  str:"Силовий", vol:"Об’ємний",
+  leadS:"Відпочинок 3–4 хв. Перед першою вправою 3–4 розминочні підходи. Вага росте, лише якщо попередній силовий тиждень пройшов чисто.",
+  leadV:"Відпочинок 2–3 хв. Перед першою вправою 3–4 розминочні підходи. У вправах без ваги лишай 1–2 повтори в запасі.",
+  shoulder:"⚠️ Плече: жими робимо без болю. Біль у плечі (не втома м’язів) — зменш вагу або пропусти вправу.",
+  sets:["підхід","підходи","підходів"], reps:["повтор","повтори","повторів"], kg:"кг", perSide:"на кожен бік",
+  plan:"план", auto:"авто", restore:"повернути", yourW:"твоя вага", enterW:"впиши — далі порахую сам",
+  aM10:"авто: −10% від тижня {w}", aUp:"авто: тиждень {w} {a} + {b} (усе чисто)", aSame:"авто: як у тижні {w}", aNot:" (не всі підходи)", aFrom:"авто: з тижня {w}",
+  doneIs:"✓ Тренування виконано · зняти", doneBtn:"Відмітити все тренування виконаним",
+  tIdle:"Відміть підхід, і таймер відпочинку запуститься сам", tRun:"Відпочинок. Наступний підхід, коли таймер дійде до нуля", tEnd:"Час! Наступний підхід 💪", start:"Старт", stop:"Стоп",
+  lockH:"🔒 Програма відкривається через бота", lockP:"Відкрий @Titan_trening_bot у Telegram і натисни «Програма».",
+  startH:"Стартові ваги", fBench:"Жим лежа, 4×4", fSquat:"Присід, 4×4", fDead:"Станова, 4×4", fOhp:"Жим стоячи, 4×4", fRdl:"Румунська, старт 3×10", fBw:"Вага тіла, кг", noOhp:"не робимо (плече)",
+  startP:"Від цих чисел рахуються всі 8 тижнів. Якщо силовий тиждень пройшов не чисто, зменш стартову вагу.",
+  tableH:"Основні ваги по тижнях", th:["Тж","Тип","Лежа","Присід","Станова","Стоячи","Рум."], tyS:"Сила 4×4", tyV:"Об’єм",
+  tableN:"Об’ємні тижні: лежа і присід 5×8, стоячи 4×8, румунська 3×10.", rulesH:"Правила",
+  rules:["8 тижнів, 3 тренування на тиждень: Пн, Ср, Пт. Тижні чергуються: силовий, об’ємний.","Вага зростає лише якщо в попередньому силовому тижні всі повтори чисті. Якщо ні — повтори ту саму вагу.","Об’ємний тиждень = 80% від попереднього силового.","Відпочинок: 3–4 хв у силовий тиждень, 2–3 хв в об’ємний.","У вправах без вказаної ваги лишай 1–2 повтори в запасі.","Сон 7–8 годин, між тренуваннями мінімум доба відпочинку."],
+  wipeH:"Скинути прогрес", wipeP:"Зітре всі відмічені підходи й записані ваги.", wipeB:"Скинути", wipeQ:"Скинути весь прогрес?",
+  foodNeed:"Вкажи вагу тіла у вкладці «План і ваги».", kMaint:"ккал на підтримці", kDef:"ккал, легкий дефіцит", kProt:"білка на день (1,6–2 г/кг)", g:"г", sleepV:"7–8 год", sleep:"сну",
+  foodN:"Це груба оцінка — звіряй зі своєю вагою за 2–3 тижні.", recH:"Відновлення", rec:["Між тренуваннями мінімум доба відпочинку, тому Пн, Ср, Пт.","Відновлення важить не менше за самі тренування."], cm:"см",
+  h:{pick:"Підбери вагу на {n} повторів", curlUp:"+2,5 кг кожен силовий тиждень, якщо все чисто", mod:"Помірна вага", front:"Орієнтир {a}–{b} кг (65–70% від присіду)", light:"Легка вага, акуратна техніка", pullW:"Додаткову вагу підбери в тижні 1", bw:"З власною вагою", curl10:"На 10% менше, ніж у тижні {w}", rdl:"+5 кг, лише коли всі повтори вийшли із запасом 1–2", lm:"Легка вага, без болю; підбери в тижні 1", lat:"Легка вага, без болю"}},
+ru:{done:"Выполнено {a} из {b} подходов", tTrain:"Тренировка", tPlan:"План и веса", tFood:"Питание", sub:"Титан, 8 недель",
+  strS:"сила", volS:"объём", days:["Пн","Ср","Пт"], daysL:["Понедельник","Среда","Пятница"], week:"Неделя",
+  str:"Силовая", vol:"Объёмная",
+  leadS:"Отдых 3–4 мин. Перед первым упражнением 3–4 разминочных подхода. Вес растёт, только если предыдущая силовая неделя прошла чисто.",
+  leadV:"Отдых 2–3 мин. Перед первым упражнением 3–4 разминочных подхода. В упражнениях без веса оставляй 1–2 повтора в запасе.",
+  shoulder:"⚠️ Плечо: жимы делаем без боли. Боль в плече (не усталость мышц) — уменьши вес или пропусти упражнение.",
+  sets:["подход","подхода","подходов"], reps:["повтор","повтора","повторов"], kg:"кг", perSide:"на каждую сторону",
+  plan:"план", auto:"авто", restore:"вернуть", yourW:"твой вес", enterW:"впиши — дальше посчитаю сам",
+  aM10:"авто: −10% от недели {w}", aUp:"авто: неделя {w} {a} + {b} (всё чисто)", aSame:"авто: как в неделе {w}", aNot:" (не все подходы)", aFrom:"авто: с недели {w}",
+  doneIs:"✓ Тренировка выполнена · снять", doneBtn:"Отметить всю тренировку выполненной",
+  tIdle:"Отметь подход, и таймер отдыха запустится сам", tRun:"Отдых. Следующий подход, когда таймер дойдёт до нуля", tEnd:"Время! Следующий подход 💪", start:"Старт", stop:"Стоп",
+  lockH:"🔒 Программа открывается через бота", lockP:"Открой @Titan_trening_bot в Telegram и нажми «Программа».",
+  startH:"Стартовые веса", fBench:"Жим лёжа, 4×4", fSquat:"Присед, 4×4", fDead:"Становая, 4×4", fOhp:"Жим стоя, 4×4", fRdl:"Румынская, старт 3×10", fBw:"Вес тела, кг", noOhp:"не делаем (плечо)",
+  startP:"От этих чисел считаются все 8 недель. Если силовая неделя прошла не чисто, уменьши стартовый вес.",
+  tableH:"Основные веса по неделям", th:["Нед","Тип","Лёжа","Присед","Становая","Стоя","Рум."], tyS:"Сила 4×4", tyV:"Объём",
+  tableN:"Объёмные недели: лёжа и присед 5×8, стоя 4×8, румынская 3×10.", rulesH:"Правила",
+  rules:["8 недель, 3 тренировки в неделю: Пн, Ср, Пт. Недели чередуются: силовая, объёмная.","Вес растёт, только если в предыдущей силовой неделе все повторы чистые. Если нет — повтори тот же вес.","Объёмная неделя = 80% от предыдущей силовой.","Отдых: 3–4 мин в силовую неделю, 2–3 мин в объёмную.","В упражнениях без указанного веса оставляй 1–2 повтора в запасе.","Сон 7–8 часов, между тренировками минимум сутки отдыха."],
+  wipeH:"Сбросить прогресс", wipeP:"Сотрёт все отмеченные подходы и записанные веса.", wipeB:"Сбросить", wipeQ:"Сбросить весь прогресс?",
+  foodNeed:"Укажи вес тела во вкладке «План и веса».", kMaint:"ккал на поддержании", kDef:"ккал, лёгкий дефицит", kProt:"белка в день (1,6–2 г/кг)", g:"г", sleepV:"7–8 ч", sleep:"сна",
+  foodN:"Это грубая оценка — сверяй со своим весом через 2–3 недели.", recH:"Восстановление", rec:["Между тренировками минимум сутки отдыха, поэтому Пн, Ср, Пт.","Восстановление важно не меньше самих тренировок."], cm:"см",
+  h:{pick:"Подбери вес на {n} повторений", curlUp:"+2,5 кг каждую силовую неделю, если всё чисто", mod:"Умеренный вес", front:"Ориентир {a}–{b} кг (65–70% от приседа)", light:"Лёгкий вес, аккуратная техника", pullW:"Дополнительный вес подбери в неделе 1", bw:"С собственным весом", curl10:"На 10% меньше, чем в неделе {w}", rdl:"+5 кг, только когда все повторы вышли с запасом 1–2", lm:"Лёгкий вес, без боли; подбери в неделе 1", lat:"Лёгкий вес, без боли"}},
+pl:{done:"Wykonano {a} z {b} serii", tTrain:"Trening", tPlan:"Plan i ciężary", tFood:"Odżywianie", sub:"Tytan, 8 tygodni",
+  strS:"siła", volS:"obj.", days:["Pon","Śr","Pt"], daysL:["Poniedziałek","Środa","Piątek"], week:"Tydzień",
+  str:"Siłowy", vol:"Objętościowy",
+  leadS:"Przerwa 3–4 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. Ciężar rośnie tylko, jeśli poprzedni tydzień siłowy był czysty.",
+  leadV:"Przerwa 2–3 min. Przed pierwszym ćwiczeniem 3–4 serie rozgrzewkowe. W ćwiczeniach bez ciężaru zostaw 1–2 powtórzenia zapasu.",
+  shoulder:"⚠️ Bark: wyciskania tylko bez bólu. Ból barku (nie zmęczenie mięśni) — zmniejsz ciężar lub pomiń ćwiczenie.",
+  sets:["seria","serie","serii"], reps:["powtórzenie","powtórzenia","powtórzeń"], kg:"kg", perSide:"na każdą stronę",
+  plan:"plan", auto:"auto", restore:"przywróć", yourW:"twój ciężar", enterW:"wpisz — dalej policzę sam",
+  aM10:"auto: −10% z tygodnia {w}", aUp:"auto: tydzień {w} {a} + {b} (wszystko czysto)", aSame:"auto: jak w tygodniu {w}", aNot:" (nie wszystkie serie)", aFrom:"auto: z tygodnia {w}",
+  doneIs:"✓ Trening wykonany · cofnij", doneBtn:"Oznacz cały trening jako wykonany",
+  tIdle:"Zaznacz serię, a minutnik przerwy włączy się sam", tRun:"Przerwa. Następna seria, gdy minutnik dojdzie do zera", tEnd:"Czas! Następna seria 💪", start:"Start", stop:"Stop",
+  lockH:"🔒 Program otwiera się przez bota", lockP:"Otwórz @Titan_trening_bot w Telegramie i naciśnij „Program”.",
+  startH:"Ciężary startowe", fBench:"Wyciskanie leżąc, 4×4", fSquat:"Przysiad, 4×4", fDead:"Martwy ciąg, 4×4", fOhp:"Wyciskanie stojąc, 4×4", fRdl:"Rumuński, start 3×10", fBw:"Masa ciała, kg", noOhp:"pomijamy (bark)",
+  startP:"Od tych liczb liczone jest wszystkie 8 tygodni. Jeśli tydzień siłowy nie był czysty, zmniejsz ciężar startowy.",
+  tableH:"Główne ciężary w tygodniach", th:["Tydz.","Typ","Leżąc","Przysiad","Martwy","Stojąc","Rum."], tyS:"Siła 4×4", tyV:"Objętość",
+  tableN:"Tygodnie objętościowe: leżąc i przysiad 5×8, stojąc 4×8, rumuński 3×10.", rulesH:"Zasady",
+  rules:["8 tygodni, 3 treningi w tygodniu: Pon, Śr, Pt. Tygodnie na zmianę: siłowy, objętościowy.","Ciężar rośnie tylko, jeśli w poprzednim tygodniu siłowym wszystkie powtórzenia były czyste. Jeśli nie — powtórz ten sam ciężar.","Tydzień objętościowy = 80% poprzedniego siłowego.","Przerwy: 3–4 min w tygodniu siłowym, 2–3 min w objętościowym.","W ćwiczeniach bez podanego ciężaru zostaw 1–2 powtórzenia zapasu.","Sen 7–8 godzin, między treningami co najmniej doba przerwy."],
+  wipeH:"Zresetuj postęp", wipeP:"Usunie wszystkie zaznaczone serie i zapisane ciężary.", wipeB:"Resetuj", wipeQ:"Zresetować cały postęp?",
+  foodNeed:"Podaj masę ciała w zakładce „Plan i ciężary”.", kMaint:"kcal na utrzymanie", kDef:"kcal, lekki deficyt", kProt:"białka dziennie (1,6–2 g/kg)", g:"g", sleepV:"7–8 h", sleep:"snu",
+  foodN:"To zgrubne oszacowanie — porównaj ze swoją wagą po 2–3 tygodniach.", recH:"Regeneracja", rec:["Między treningami co najmniej doba przerwy, dlatego Pon, Śr, Pt.","Regeneracja jest tak samo ważna jak trening."], cm:"cm",
+  h:{pick:"Dobierz ciężar na {n} powtórzeń", curlUp:"+2,5 kg co tydzień siłowy, jeśli wszystko czysto", mod:"Umiarkowany ciężar", front:"Orientacyjnie {a}–{b} kg (65–70% przysiadu)", light:"Lekki ciężar, staranna technika", pullW:"Dodatkowy ciężar dobierz w tygodniu 1", bw:"Z masą ciała", curl10:"10% mniej niż w tygodniu {w}", rdl:"+5 kg tylko, gdy wszystkie powtórzenia wyszły z zapasem 1–2", lm:"Lekki ciężar, bez bólu; dobierz w tygodniu 1", lat:"Lekki ciężar, bez bólu"}},
+en:{done:"Done {a} of {b} sets", tTrain:"Workout", tPlan:"Plan & weights", tFood:"Nutrition", sub:"Titan, 8 weeks",
+  strS:"str", volS:"vol", days:["Mon","Wed","Fri"], daysL:["Monday","Wednesday","Friday"], week:"Week",
+  str:"Strength", vol:"Volume",
+  leadS:"Rest 3–4 min. Do 3–4 warm-up sets before the first exercise. Weight goes up only if the previous strength week was clean.",
+  leadV:"Rest 2–3 min. Do 3–4 warm-up sets before the first exercise. Where no weight is given, leave 1–2 reps in reserve.",
+  shoulder:"⚠️ Shoulder: press only pain-free. Shoulder pain (not muscle fatigue) — lower the weight or skip the exercise.",
+  sets:["set","sets","sets"], reps:["rep","reps","reps"], kg:"kg", perSide:"per side",
+  plan:"plan", auto:"auto", restore:"reset", yourW:"your weight", enterW:"enter it — I'll calculate the rest",
+  aM10:"auto: −10% of week {w}", aUp:"auto: week {w} {a} + {b} (all clean)", aSame:"auto: same as week {w}", aNot:" (not all sets)", aFrom:"auto: from week {w}",
+  doneIs:"✓ Workout done · undo", doneBtn:"Mark the whole workout done",
+  tIdle:"Tick a set and the rest timer starts automatically", tRun:"Rest. Next set when the timer hits zero", tEnd:"Time! Next set 💪", start:"Start", stop:"Stop",
+  lockH:"🔒 Open the program from the bot", lockP:"Open @Titan_trening_bot in Telegram and tap “Program”.",
+  startH:"Starting weights", fBench:"Bench press, 4×4", fSquat:"Squat, 4×4", fDead:"Deadlift, 4×4", fOhp:"Overhead press, 4×4", fRdl:"Romanian DL, start 3×10", fBw:"Body weight, kg", noOhp:"skipped (shoulder)",
+  startP:"All 8 weeks are calculated from these numbers. If a strength week wasn't clean, lower the starting weight.",
+  tableH:"Main weights by week", th:["Wk","Type","Bench","Squat","Deadlift","OHP","RDL"], tyS:"Strength 4×4", tyV:"Volume",
+  tableN:"Volume weeks: bench and squat 5×8, OHP 4×8, RDL 3×10.", rulesH:"Rules",
+  rules:["8 weeks, 3 workouts a week: Mon, Wed, Fri. Weeks alternate: strength, volume.","Weight goes up only if every rep of the previous strength week was clean. If not, repeat the same weight.","Volume week = 80% of the previous strength week.","Rest: 3–4 min in strength weeks, 2–3 min in volume weeks.","Where no weight is given, leave 1–2 reps in reserve.","Sleep 7–8 hours, at least a day of rest between workouts."],
+  wipeH:"Reset progress", wipeP:"Erases all ticked sets and logged weights.", wipeB:"Reset", wipeQ:"Reset all progress?",
+  foodNeed:"Enter your body weight in the “Plan & weights” tab.", kMaint:"kcal maintenance", kDef:"kcal, light deficit", kProt:"protein per day (1.6–2 g/kg)", g:"g", sleepV:"7–8 h", sleep:"sleep",
+  foodN:"This is a rough estimate — check against your weight after 2–3 weeks.", recH:"Recovery", rec:["At least a day of rest between workouts, hence Mon, Wed, Fri.","Recovery matters as much as the workouts."], cm:"cm",
+  h:{pick:"Pick a weight for {n} reps", curlUp:"+2.5 kg each strength week if all clean", mod:"Moderate weight", front:"Aim for {a}–{b} kg (65–70% of squat)", light:"Light weight, clean technique", pullW:"Pick the extra weight in week 1", bw:"Bodyweight", curl10:"10% less than in week {w}", rdl:"+5 kg only when all reps had 1–2 in reserve", lm:"Light weight, pain-free; pick in week 1", lat:"Light weight, pain-free"}}
+}[LANG];
+// назви вправ: ключ — українська назва (внутрішній ідентифікатор)
+const EX = {
+ "Жим лежа":["Жим лёжа","Wyciskanie sztangi leżąc","Bench press"],
+ "Жим лежа на похилій лаві":["Жим лёжа на наклонной скамье","Wyciskanie na ławce skośnej","Incline bench press"],
+ "Штанга на біцепс стоячи":["Подъём штанги на бицепс стоя","Uginanie ramion ze sztangą","Standing barbell curl"],
+ "Молотки з гантелями":["Молотки с гантелями","Uginanie młotkowe z hantlami","Dumbbell hammer curl"],
+ "Прес з обтяженням":["Пресс с отягощением","Brzuchy z obciążeniem","Weighted abs"],
+ "Присід зі штангою на плечах":["Присед со штангой на плечах","Przysiad ze sztangą na plecach","Back squat"],
+ "Жим штанги стоячи":["Жим штанги стоя","Wyciskanie sztangi stojąc","Overhead press"],
+ "Фронтальний присід":["Фронтальный присед","Przysiad przedni","Front squat"],
+ "Жим гантелей сидячи":["Жим гантелей сидя","Wyciskanie hantli siedząc","Seated dumbbell press"],
+ "Тяга до обличчя":["Тяга к лицу","Face pull","Face pull"],
+ "Станова тяга":["Становая тяга","Martwy ciąg","Deadlift"],
+ "Підтягування з обтяженням":["Подтягивания с отягощением","Podciąganie z obciążeniem","Weighted pull-ups"],
+ "Жим лежа вузьким хватом":["Жим лёжа узким хватом","Wyciskanie wąskim chwytem","Close-grip bench press"],
+ "Французький жим зі штангою":["Французский жим со штангой","Wyciskanie francuskie sztangą","Barbell skull crusher"],
+ "Гіперекстензії":["Гиперэкстензии","Wyprosty tułowia","Back extensions"],
+ "Жим гантелей на похилій лаві":["Жим гантелей на наклонной скамье","Wyciskanie hantli na ławce skośnej","Incline dumbbell press"],
+ "Гантелі на біцепс":["Гантели на бицепс","Uginanie ramion z hantlami","Dumbbell curl"],
+ "Прес":["Пресс","Brzuchy","Abs"],
+ "Жим ногами в тренажері":["Жим ногами в тренажёре","Wypychanie nóg na maszynie","Leg press"],
+ "Румунська тяга":["Румынская тяга","Martwy ciąg rumuński","Romanian deadlift"],
+ "Підтягування":["Подтягивания","Podciąganie","Pull-ups"],
+ "Тяга штанги до пояса в нахилі":["Тяга штанги в наклоне","Wiosłowanie sztangą w opadzie","Bent-over barbell row"],
+ "Французький жим з гантелями":["Французский жим с гантелями","Wyciskanie francuskie hantlami","Dumbbell skull crusher"],
+ "Жим штанги одним кінцем (лендмайн)":["Жим штанги одним концом (лендмайн)","Wyciskanie landmine","Landmine press"],
+ "Махи гантелями в сторони":["Махи гантелями в стороны","Unoszenie hantli bokiem","Lateral raises"],
+ "Розгинання рук на блоці":["Разгибание рук на блоке","Prostowanie ramion na wyciągu","Cable triceps pushdown"]
+};
+const exName = n => LANG==="uk" ? n : (EX[n] ? EX[n][{ru:0,pl:1,en:2}[LANG]] : n);
+const fill = (s,o) => s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const hintText = h => !h ? "" : fill(I.h[h[0]], {n:h[1], a:h[1], b:h[2], w:h[1]});
+function plural(n, f){
+  if(LANG==="en") return n===1?f[0]:f[1];
+  const m10=n%10, m100=n%100;
+  if(LANG==="pl") return n===1?f[0]:(m10>=2&&m10<=4&&(m100<10||m100>=20))?f[1]:f[2];
+  return (m10===1&&m100!==11)?f[0]:(m10>=2&&m10<=4&&(m100<10||m100>=20))?f[1]:f[2];
+}
+
+/* ================= Програма ================= */
+// Програма людини приходить з бота в посиланні: ?a=ключ&n=ім'я&w=лежа,присід,станова,стоячи,румунська,вага,плече,зріст
 const PRESETS = {
   vi:    {name:"Vi",    w:{bench:100, squat:120, dead:120, ohp:55, rdl:70, bodyweight:93}},
   nazar: {name:"Nazar", w:{bench:60,  squat:90,  dead:95,  bodyweight:88, height:178, shoulder:true}}
 };
-const DAY = {1:"Понеділок",2:"Середа",3:"П'ятниця"};
-const DAY_SHORT = {1:"Пон",2:"Сер",3:"П’я"};
+(function fromUrl(){
+  const q = new URLSearchParams(location.search), a = q.get("a"), ws = q.get("w");
+  if(!a || !ws) return;
+  const v = ws.split(",").map(x => x==="" ? null : parseFloat(x));
+  if(!(v[0]>0 && v[1]>0 && v[2]>0)) return;
+  const w = {bench:v[0], squat:v[1], dead:v[2]};
+  if(v[3]) w.ohp=v[3]; if(v[4]) w.rdl=v[4]; if(v[5]) w.bodyweight=v[5]; if(v[6]) w.shoulder=true; if(v[7]) w.height=v[7];
+  PRESETS[a] = {name: q.get("n") || a, w};
+})();
 const BARBELL = new Set(["Жим лежа","Присід зі штангою на плечах","Станова тяга","Жим штанги стоячи",
   "Румунська тяга","Жим лежа вузьким хватом","Фронтальний присід","Штанга на біцепс стоячи",
   "Тяга штанги до пояса в нахилі","Французький жим зі штангою","Жим лежа на похилій лаві"]);
@@ -162,7 +305,7 @@ const MAIN = new Set(["Жим лежа","Присід зі штангою на �
 
 function r25(x, up=1.25){ const b=Math.floor(x/2.5+1e-9)*2.5; return (x-b>=up-1e-9)? b+2.5 : b; }
 const floor5 = x => Math.floor(x/5)*5;
-const kg = x => x==null ? "—" : String(+x.toFixed(2)).replace(".", ",");
+const kg = x => x==null ? "—" : (LANG==="en" ? String(+x.toFixed(2)) : String(+x.toFixed(2)).replace(".", ","));
 const isStr = wk => wk%2===1;
 const cyc = wk => Math.floor((wk-1)/2);
 
@@ -179,50 +322,50 @@ function mainLifts(w0, wk){
   if(isStr(wk)) return {bench:b, squat:s, dead:d, ohp:o, rdl:null};
   return {bench:r25(b*.8,1), squat:r25(s*.8), dead:null, ohp:o==null?null:r25(o*.8,1), rdl:w.rdl+5*k};
 }
-// [назва, підходи, повтори, кг|null, підказка]
+// [назва, підходи, повтори, кг|null, підказка-ключ]
 function workout(w0, wk, d){
   const w = norm(w0), m = mainLifts(w, wk), k = cyc(wk);
   const bS = w.bench+2.5*k, sS = w.squat+5*k;
   let L;
   if(isStr(wk)){
-    if(d===1) L=[["Жим лежа",4,4,m.bench,""],
-      ["Жим лежа на похилій лаві",3,6,null,"Підбери вагу на 6 повторів"],
-      ["Штанга на біцепс стоячи",4,6,null,"+2,5 кг кожен силовий тиждень, якщо все чисто"],
-      ["Молотки з гантелями",3,8,null,"Підбери вагу на 8 повторів"],
-      ["Прес з обтяженням",3,12,null,"Помірна вага"]];
-    else if(d===2) L=[["Присід зі штангою на плечах",4,4,m.squat,""],
-      ["Жим штанги стоячи",4,4,m.ohp,""],
-      ["Фронтальний присід",3,6,null,"Орієнтир "+kg(r25(sS*.65))+"–"+kg(r25(sS*.70))+" кг (65–70% від присіду)"],
-      ["Жим гантелей сидячи",3,8,null,"Підбери вагу на 8 повторів"],
-      ["Тяга до обличчя",3,15,null,"Легка вага, акуратна техніка"]];
-    else L=[["Станова тяга",4,4,m.dead,""],
-      ["Підтягування з обтяженням",4,6,null,"Додаткову вагу підбери в тижні 1"],
-      ["Жим лежа вузьким хватом",4,6,r25(bS*.75),""],
-      ["Французький жим зі штангою",3,8,null,"Підбери вагу на 8 повторів"],
-      ["Гіперекстензії",2,15,null,"З власною вагою"]];
+    if(d===1) L=[["Жим лежа",4,4,m.bench,null],
+      ["Жим лежа на похилій лаві",3,6,null,["pick",6]],
+      ["Штанга на біцепс стоячи",4,6,null,["curlUp"]],
+      ["Молотки з гантелями",3,8,null,["pick",8]],
+      ["Прес з обтяженням",3,12,null,["mod"]]];
+    else if(d===2) L=[["Присід зі штангою на плечах",4,4,m.squat,null],
+      ["Жим штанги стоячи",4,4,m.ohp,null],
+      ["Фронтальний присід",3,6,null,["front",kg(r25(sS*.65)),kg(r25(sS*.70))]],
+      ["Жим гантелей сидячи",3,8,null,["pick",8]],
+      ["Тяга до обличчя",3,15,null,["light"]]];
+    else L=[["Станова тяга",4,4,m.dead,null],
+      ["Підтягування з обтяженням",4,6,null,["pullW"]],
+      ["Жим лежа вузьким хватом",4,6,r25(bS*.75),null],
+      ["Французький жим зі штангою",3,8,null,["pick",8]],
+      ["Гіперекстензії",2,15,null,["bw"]]];
   } else {
-    if(d===1) L=[["Жим лежа",5,8,m.bench,""],
-      ["Жим гантелей на похилій лаві",3,10,null,"Підбери вагу на 10 повторів"],
-      ["Штанга на біцепс стоячи",4,8,null,"На 10% менше, ніж у тижні "+(wk-1)],
-      ["Гантелі на біцепс",3,10,null,"Підбери вагу на 10 повторів"],
-      ["Прес",3,15,null,"Власна вага"]];
-    else if(d===2) L=[["Присід зі штангою на плечах",5,8,m.squat,""],
-      ["Жим ногами в тренажері",3,10,null,"Підбери вагу на 10 повторів"],
-      ["Румунська тяга",3,10,m.rdl,"+5 кг, лише коли всі повтори вийшли із запасом 1–2"],
-      ["Жим штанги стоячи",4,8,m.ohp,""],
-      ["Тяга до обличчя",3,15,null,"Легка вага, акуратна техніка"]];
-    else L=[["Підтягування",5,8,null,"Власна вага"],
-      ["Тяга штанги до пояса в нахилі",4,10,null,"Підбери вагу на 10 повторів"],
-      ["Жим лежа вузьким хватом",4,8,r25(bS*.65),""],
-      ["Французький жим з гантелями",3,10,null,"Підбери вагу на 10 повторів"],
-      ["Гіперекстензії",2,15,null,"З власною вагою"]];
+    if(d===1) L=[["Жим лежа",5,8,m.bench,null],
+      ["Жим гантелей на похилій лаві",3,10,null,["pick",10]],
+      ["Штанга на біцепс стоячи",4,8,null,["curl10",wk-1]],
+      ["Гантелі на біцепс",3,10,null,["pick",10]],
+      ["Прес",3,15,null,["bw"]]];
+    else if(d===2) L=[["Присід зі штангою на плечах",5,8,m.squat,null],
+      ["Жим ногами в тренажері",3,10,null,["pick",10]],
+      ["Румунська тяга",3,10,m.rdl,["rdl"]],
+      ["Жим штанги стоячи",4,8,m.ohp,null],
+      ["Тяга до обличчя",3,15,null,["light"]]];
+    else L=[["Підтягування",5,8,null,["bw"]],
+      ["Тяга штанги до пояса в нахилі",4,10,null,["pick",10]],
+      ["Жим лежа вузьким хватом",4,8,r25(bS*.65),null],
+      ["Французький жим з гантелями",3,10,null,["pick",10]],
+      ["Гіперекстензії",2,15,null,["bw"]]];
   }
   if(w.shoulder){
     const SW = {
-      "Жим штанги стоячи":["Жим штанги одним кінцем (лендмайн)",null,null,"Легка вага, без болю; підбери в тижні 1"],
-      "Жим гантелей сидячи":["Махи гантелями в сторони",3,12,"Легка вага, без болю"],
-      "Французький жим зі штангою":["Розгинання рук на блоці",3,10,"Підбери вагу на 10 повторів"],
-      "Французький жим з гантелями":["Розгинання рук на блоці",3,12,"Підбери вагу на 12 повторів"]};
+      "Жим штанги стоячи":["Жим штанги одним кінцем (лендмайн)",null,null,["lm"]],
+      "Жим гантелей сидячи":["Махи гантелями в сторони",3,12,["lat"]],
+      "Французький жим зі штангою":["Розгинання рук на блоці",3,10,["pick",10]],
+      "Французький жим з гантелями":["Розгинання рук на блоці",3,12,["pick",12]]};
     L = L.map(e => SW[e[0]] ? [SW[e[0]][0], SW[e[0]][1]||e[1], SW[e[0]][2]||e[2], null, SW[e[0]][3]] : e);
   }
   return L.map(([name,sets,reps,kgv,hint]) => ({name,sets,reps,kg:kgv,hint}));
@@ -238,10 +381,8 @@ function plates(total, bar=20){
   const out=[]; for(const p of [20,15,10,5,2.5,1.25]){ while(side>=p-1e-9){ out.push(p); side-=p; } }
   return side>0.01 ? null : out;
 }
-const plural = (n,a,b,c) => { const m10=n%10, m100=n%100; return (m10===1&&m100!==11)?a:(m10>=2&&m10<=4&&(m100<10||m100>=20))?b:c; };
 
 /* ================= Збереження (Telegram CloudStorage або браузер) ================= */
-const tg = window.Telegram && window.Telegram.WebApp;
 const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
 const store = {
   get(keys){ return new Promise(res=>{
@@ -253,9 +394,14 @@ const store = {
     if(cloud) cloud.setItem(k,v,()=>{});
   }
 };
-let S = {active:"vi", tab:"train", data:{}, sel:{}};   // data[id] = {sets:{"wk-d":"0101.."}, w:{"wk-d-i":kg}, start:{}}
+let S = {active:null, tab:"train", data:{}, sel:{}};   // data[id] = {sets:{"wk-d":"0101.."}, w:{"wk-d-i":kg}, start:{}}
 const saveT = {};
-function save(id){ clearTimeout(saveT[id]); saveT[id]=setTimeout(()=>store.set("t_"+id, JSON.stringify(S.data[id])),300); }
+function save(id){ clearTimeout(saveT[id]); saveT[id]=setTimeout(()=>{ delete saveT[id]; store.set("t_"+id, JSON.stringify(S.data[id])); },300); }
+// якщо закрив додаток одразу після відмітки — все одно зберегти
+function flush(){ Object.keys(saveT).forEach(id=>{ clearTimeout(saveT[id]); delete saveT[id]; store.set("t_"+id, JSON.stringify(S.data[id])); }); }
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") flush(); });
+window.addEventListener("pagehide", flush);
+tg && tg.onEvent && tg.onEvent("viewportChanged", e=>{ if(e && e.isStateStable) flush(); });
 function D(id=S.active){ return S.data[id] || (S.data[id]={sets:{},w:{},start:{}}); }
 function weightsOf(id=S.active){ return Object.assign({}, PRESETS[id].w, D(id).start); }
 
@@ -269,13 +415,44 @@ function offsets(list){ const o=[]; let n=0; list.forEach(e=>{o.push(n); n+=e.se
 function dayDone(id,wk,d){ const s=setStr(id,wk,d); return [ (s.match(/1/g)||[]).length, s.length ]; }
 function totalDone(id){ let a=0,b=0; for(let wk=1;wk<=8;wk++) for(let d=1;d<=3;d++){ const [x,y]=dayDone(id,wk,d); a+=x; b+=y; } return [a,b]; }
 function firstOpen(id){ for(let wk=1;wk<=8;wk++) for(let d=1;d<=3;d++){ const [x,y]=dayDone(id,wk,d); if(x<y) return [wk,d]; } return [8,3]; }
-function lastW(id,name,wk,d){
-  let best=null;
+
+/* ---- Авто-вага: вписав вагу там, де в плані «підбери» — наступні заняття рахуються самі ---- */
+const NO_PROGRESS = new Set(["Жим штанги одним кінцем (лендмайн)","Махи гантелями в сторони"]); // плече
+const stepOf = name => /гантел|Молотки/i.test(name) ? 2 : 2.5;
+function occBefore(id,name,wk,d){
+  const out=[];
   for(let w2=1;w2<=8;w2++) for(let d2=1;d2<=3;d2++){
-    if(w2*10+d2 >= wk*10+d) return best;
-    workout(weightsOf(id),w2,d2).forEach((e,i)=>{ const v=D(id).w[w2+"-"+d2+"-"+i]; if(e.name===name && v) best=v; });
+    if(w2*10+d2 >= wk*10+d) continue;
+    workout(weightsOf(id),w2,d2).forEach((e,i)=>{ if(e.name===name) out.push({wk:w2,d:d2,i}); });
   }
-  return best;
+  return out.reverse();
+}
+function allDoneAt(id,o){
+  const list=workout(weightsOf(id),o.wk,o.d), off=offsets(list), s=setStr(id,o.wk,o.d);
+  return !s.substr(off[o.i],list[o.i].sets).includes("0");
+}
+function effW(id,wk,d,i){
+  const e=workout(weightsOf(id),wk,d)[i], own=D(id).w[wk+"-"+d+"-"+i];
+  if(own!=null) return {kg:own};
+  if(e.kg!=null) return {kg:e.kg};
+  return autoW(id,wk,d,i);
+}
+function autoW(id,wk,d,i){
+  const e=workout(weightsOf(id),wk,d)[i], prev=occBefore(id,e.name,wk,d);
+  if(e.name==="Штанга на біцепс стоячи" && !isStr(wk)){
+    for(const o of prev.filter(o=>isStr(o.wk))){ const r=effW(id,o.wk,o.d,o.i);
+      if(r.kg!=null) return {kg:r25(r.kg*0.9), note:fill(I.aM10,{w:o.wk})}; }
+    return {kg:null};
+  }
+  const same=prev.filter(o=>isStr(o.wk)===isStr(wk)), pool=same.length?same:prev;
+  for(const o of pool){
+    const r=effW(id,o.wk,o.d,o.i); if(r.kg==null) continue;
+    const clean=allDoneAt(id,o), grow=same.length && clean && !NO_PROGRESS.has(e.name) && r.kg>0;
+    const inc=grow?stepOf(e.name):0;
+    return {kg:r.kg+inc, note: grow ? fill(I.aUp,{w:o.wk,a:kg(r.kg),b:kg(inc)})
+      : (same.length ? fill(I.aSame,{w:o.wk}) + (clean||NO_PROGRESS.has(e.name)?"":I.aNot) : fill(I.aFrom,{w:o.wk}))};
+  }
+  return {kg:null};
 }
 
 /* ================= Відображення ================= */
@@ -284,14 +461,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&
 function haptic(t){ try{ tg && tg.HapticFeedback && (t==="ok"? tg.HapticFeedback.notificationOccurred("success") : tg.HapticFeedback.impactOccurred(t||"light")); }catch(e){} }
 
 function renderHeader(){
-  const ids = Object.keys(PRESETS);
-  const box = $("#athletes"); box.style.setProperty("--n", ids.length);
-  box.innerHTML = ids.map(id=>`<button data-ath="${id}" class="${id===S.active?"on":""}">${esc(PRESETS[id].name)}</button>`).join("");
+  $("#athletes").innerHTML = `<div class="who">💪 ${esc(PRESETS[S.active].name)} <small>· ${esc(I.sub)}</small></div>`;
   const [a,b] = totalDone(S.active);
   $("#barFill").style.width = (b? a/b*100 : 0)+"%";
-  $("#progTxt").textContent = `Виконано ${a} з ${b} підходів`;
+  $("#progTxt").textContent = fill(I.done,{a,b});
   $("#progPct").textContent = (b? Math.round(a/b*100) : 0)+"%";
-  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on", x.dataset.tab===S.tab));
+  document.querySelectorAll("#tabs button").forEach(x=>{ x.classList.toggle("on", x.dataset.tab===S.tab);
+    x.textContent = {train:I.tTrain, plan:I.tPlan, food:I.tFood}[x.dataset.tab]; });
 }
 
 function render(){
@@ -308,88 +484,86 @@ function trainHTML(){
   let h = `<div class="weeks">`;
   for(let i=1;i<=8;i++){
     let dn=0,tt=0; for(let dd=1;dd<=3;dd++){ const [x,y]=dayDone(id,i,dd); dn+=x; tt+=y; }
-    h += `<button class="wk ${i===wk?"on":""} ${dn===tt?"done":""}" data-wk="${i}"><b>${i}</b><small>${dn===tt?"✓ ":""}${isStr(i)?"сила":"об’єм"}</small></button>`;
+    h += `<button class="wk ${i===wk?"on":""} ${dn===tt?"done":""}" data-wk="${i}"><b>${i}</b><small>${dn===tt?"✓ ":""}${isStr(i)?I.strS:I.volS}</small></button>`;
   }
   h += `</div><div class="days">`;
   for(let dd=1;dd<=3;dd++){
     const [x,y]=dayDone(id,wk,dd);
-    h += `<button class="day ${dd===d?"on":""} ${x===y?"done":""}" data-day="${dd}"><b>${DAY_SHORT[dd]}</b><small>${x===y?"✓ ":""}${x}/${y}</small></button>`;
+    h += `<button class="day ${dd===d?"on":""} ${x===y?"done":""}" data-day="${dd}"><b>${I.days[dd-1]}</b><small>${x===y?"✓ ":""}${x}/${y}</small></button>`;
   }
   h += `</div>`;
-  h += `<h1>Тиждень ${wk} · ${DAY[d]} <span class="badge ${isStr(wk)?"":"vol"}">${isStr(wk)?"Силовий":"Об’ємний"}</span></h1>`;
-  h += `<p class="lead">Відпочинок ${isStr(wk)?"3–4":"2–3"} хв. Перед першою вправою 3–4 розминочні підходи. ${isStr(wk)?"Вага росте, лише якщо попередній силовий тиждень пройшов чисто.":"У вправах без ваги лишай 1–2 повтори в запасі."}</p>`;
-  if(w.shoulder) h += `<p class="note">⚠️ Плече: жими робимо без болю. Біль у плечі (не втома м’язів) — зменш вагу або пропусти вправу.</p>`;
+  h += `<h1>${I.week} ${wk} · ${I.daysL[d-1]} <span class="badge ${isStr(wk)?"":"vol"}">${isStr(wk)?I.str:I.vol}</span></h1>`;
+  h += `<p class="lead">${isStr(wk)?I.leadS:I.leadV}</p>`;
+  if(w.shoulder) h += `<p class="note">${I.shoulder}</p>`;
   const list = workout(w,wk,d), off = offsets(list), s = setStr(id,wk,d);
   list.forEach((e,i)=>{
-    const key = wk+"-"+d+"-"+i, own = D(id).w[key], last = e.kg==null ? lastW(id,e.name,wk,d) : null;
-    const cur = own ?? e.kg ?? null;
+    const key = wk+"-"+d+"-"+i, own = D(id).w[key];
+    const auto = e.kg==null ? autoW(id,wk,d,i) : {kg:null};
+    const base = e.kg ?? auto.kg;
+    const cur = own ?? base ?? null;
     const doneN = [...s.substr(off[i],e.sets)].filter(c=>c==="1").length;
     const all = doneN===e.sets;
     const isMain = MAIN.has(e.name) && e.kg!=null;
+    const st = stepOf(e.name);
     h += `<div class="card ${isMain?"main":""} ${all?"all":""}">
-      <div class="top"><div><p class="title">${esc(e.name)}</p>
-      <div class="scheme">${e.sets} ${plural(e.sets,"підхід","підходи","підходів")} × ${e.reps} ${plural(e.reps,"повтор","повтори","повторів")}</div></div>`;
-    if(e.kg!=null){
+      <div class="top"><div><p class="title">${esc(exName(e.name))}</p>
+      <div class="scheme">${e.sets} ${plural(e.sets,I.sets)} × ${e.reps} ${plural(e.reps,I.reps)}</div></div>`;
+    if(base!=null){
       h += `<div class="wbox"><div class="wbig"><input type="number" inputmode="decimal" step="0.5" data-w="${key}" value="${cur}"></div>
-        <span class="kgl">кг</span>
-        <div class="steps"><button data-step="${key}" data-v="-2.5">−2,5</button><button data-step="${key}" data-v="2.5">+2,5</button></div>
-        ${own!=null && own!==e.kg ? `<div class="plan">план: <s>${kg(e.kg)}</s> · <button data-reset="${key}" style="color:var(--blue);font-size:12.5px">повернути</button></div>`:""}</div>`;
+        <span class="kgl">${I.kg}</span>
+        <div class="steps"><button data-step="${key}" data-v="-${st}">−${kg(st)}</button><button data-step="${key}" data-v="${st}">+${kg(st)}</button></div>
+        ${own!=null && own!==base ? `<div class="plan">${e.kg!=null?I.plan:I.auto}: <s>${kg(base)}</s> · <button data-reset="${key}" style="color:var(--blue);font-size:12.5px">${I.restore}</button></div>`
+          : (auto.note ? `<div class="plan">${esc(auto.note)}</div>` : "")}</div>`;
     } else {
-      h += `<div class="wbox wsmall"><input type="number" inputmode="decimal" step="0.5" data-w="${key}" value="${own??""}" placeholder="${last?kg(last).replace(",","."):"кг"}">
-        <span class="kgl">${last && own==null ? "минулого разу "+kg(last)+" кг" : "твоя вага"}</span></div>`;
+      h += `<div class="wbox wsmall"><input type="number" inputmode="decimal" step="0.5" data-w="${key}" value="${own??""}" placeholder="${I.kg}">
+        <span class="kgl">${own==null ? I.enterW : I.yourW}</span></div>`;
     }
     h += `</div>`;
     if(cur && BARBELL.has(e.name)){
       const p = plates(cur);
-      if(p && p.length) h += `<div class="plates"><span class="rod"></span>${p.map(x=>`<span class="p" style="height:${18+x*1.6}px">${kg(x)}</span>`).join("")}<span class="txt">на кожен бік: ${p.map(kg).join(" + ")}</span></div>`;
+      if(p && p.length) h += `<div class="plates"><span class="rod"></span>${p.map(x=>`<span class="p" style="height:${18+x*1.6}px">${kg(x)}</span>`).join("")}<span class="txt">${I.perSide}: ${p.map(kg).join(" + ")}</span></div>`;
     }
     h += `<div class="sets">`;
     for(let j=0;j<e.sets;j++){ const on = s[off[i]+j]==="1"; h += `<button class="set ${on?"on":""}" data-set="${off[i]+j}">${e.reps}</button>`; }
-    h += `</div>${e.hint?`<div class="hint">${esc(e.hint)}</div>`:""}</div>`;
+    h += `</div>${e.hint?`<div class="hint">${esc(hintText(e.hint))}</div>`:""}</div>`;
   });
   const [x,y]=dayDone(id,wk,d);
-  h += `<button class="donebtn ${x===y?"is":""}" data-alldone="1">${x===y?"✓ Тренування виконано · зняти":"Відмітити все тренування виконаним"}</button>`;
+  h += `<button class="donebtn ${x===y?"is":""}" data-alldone="1">${x===y?I.doneIs:I.doneBtn}</button>`;
   return h;
 }
 
 function planHTML(){
   const id=S.active, w=weightsOf(id), nw=norm(w), sel=S.sel[id]||firstOpen(id);
-  const F=(k,l,dis)=>`<div class="fld"><label>${l}</label><input type="number" inputmode="decimal" data-start="${k}" value="${dis?"":(nw[k]??"")}" ${dis?'disabled placeholder="не робимо (плече)"':""}></div>`;
-  let h = `<div class="sec"><h2>Стартові ваги · ${esc(PRESETS[id].name)}</h2>
-    <div class="grid2">${F("bench","Жим лежа, 4×4")}${F("squat","Присід, 4×4")}${F("dead","Станова, 4×4")}${F("ohp","Жим стоячи, 4×4",w.shoulder)}${F("rdl","Румунська, старт 3×10")}${F("bodyweight","Вага тіла, кг")}</div>
-    <p class="lead" style="margin:10px 0 0">Від цих чисел рахуються всі 8 тижнів. Якщо силовий тиждень пройшов не чисто, зменш стартову вагу.</p></div>`;
-  h += `<div class="sec"><h2>Основні ваги по тижнях</h2><div class="tw"><table><tr><th>Тж</th><th>Тип</th><th>Лежа</th><th>Присід</th><th>Станова</th>${w.shoulder?"":"<th>Стоячи</th>"}<th>Рум.</th></tr>`;
+  const F=(k,l,dis)=>`<div class="fld"><label>${l}</label><input type="number" inputmode="decimal" data-start="${k}" value="${dis?"":(nw[k]??"")}" ${dis?`disabled placeholder="${I.noOhp}"`:""}></div>`;
+  let h = `<div class="sec"><h2>${I.startH} · ${esc(PRESETS[id].name)}</h2>
+    <div class="grid2">${F("bench",I.fBench)}${F("squat",I.fSquat)}${F("dead",I.fDead)}${F("ohp",I.fOhp,w.shoulder)}${F("rdl",I.fRdl)}${F("bodyweight",I.fBw)}</div>
+    <p class="lead" style="margin:10px 0 0">${I.startP}</p></div>`;
+  const th=I.th;
+  h += `<div class="sec"><h2>${I.tableH}</h2><div class="tw"><table><tr><th>${th[0]}</th><th>${th[1]}</th><th>${th[2]}</th><th>${th[3]}</th><th>${th[4]}</th>${w.shoulder?"":`<th>${th[5]}</th>`}<th>${th[6]}</th></tr>`;
   for(let wk=1;wk<=8;wk++){ const m=mainLifts(w,wk);
-    h += `<tr class="${wk===sel[0]?"cur":""}"><td>${wk}</td><td>${isStr(wk)?"Сила 4×4":"Об’єм"}</td><td>${kg(m.bench)}</td><td>${kg(m.squat)}</td><td>${kg(m.dead)}</td>${w.shoulder?"":`<td>${kg(m.ohp)}</td>`}<td>${kg(m.rdl)}</td></tr>`; }
-  h += `</table></div><p class="lead" style="margin:10px 0 0">Об’ємні тижні: лежа і присід 5×8, стоячи 4×8, румунська 3×10.</p></div>`;
-  h += `<div class="sec"><h2>Правила</h2><ul class="rules">
-    <li>8 тижнів, 3 тренування на тиждень: Пн, Ср, Пт. Тижні чергуються: силовий, об’ємний.</li>
-    <li>Вага зростає лише якщо в попередньому силовому тижні всі повтори чисті. Якщо ні — повтори ту саму вагу.</li>
-    <li>Об’ємний тиждень = 80% від попереднього силового.</li>
-    <li>Відпочинок: 3–4 хв у силовий тиждень, 2–3 хв в об’ємний.</li>
-    <li>У вправах без вказаної ваги лишай 1–2 повтори в запасі.</li>
-    <li>Сон 7–8 годин, між тренуваннями мінімум доба відпочинку.</li></ul></div>
-    <div class="sec"><h2>Скинути прогрес</h2><p class="lead">Зітре всі відмічені підходи й записані ваги для ${esc(PRESETS[id].name)}.</p><button class="ghost" data-wipe="1">Скинути</button></div>`;
+    h += `<tr class="${wk===sel[0]?"cur":""}"><td>${wk}</td><td>${isStr(wk)?I.tyS:I.tyV}</td><td>${kg(m.bench)}</td><td>${kg(m.squat)}</td><td>${kg(m.dead)}</td>${w.shoulder?"":`<td>${kg(m.ohp)}</td>`}<td>${kg(m.rdl)}</td></tr>`; }
+  h += `</table></div><p class="lead" style="margin:10px 0 0">${I.tableN}</p></div>`;
+  h += `<div class="sec"><h2>${I.rulesH}</h2><ul class="rules">${I.rules.map(r=>`<li>${r}</li>`).join("")}</ul></div>
+    <div class="sec"><h2>${I.wipeH}</h2><p class="lead">${I.wipeP}</p><button class="ghost" data-wipe="1">${I.wipeB}</button></div>`;
   return h;
 }
 
 function foodHTML(){
   const w=weightsOf(), n=nutrition(w.bodyweight);
-  if(!n) return `<div class="sec"><h2>Харчування</h2><p class="lead">Вкажи вагу тіла у вкладці «План і ваги».</p></div>`;
-  return `<div class="sec"><h2>Харчування · ${kg(w.bodyweight)} кг${w.height?", "+w.height+" см":""}</h2>
-    <div class="kpi"><div><b>${n.maint[0]}–${n.maint[1]}</b><span>ккал на підтримці</span></div>
-    <div><b>${n.def[0]}–${n.def[1]}</b><span>ккал, легкий дефіцит</span></div>
-    <div><b>${n.prot[0]}–${n.prot[1]} г</b><span>білка на день (1,6–2 г/кг)</span></div>
-    <div><b>7–8 год</b><span>сну</span></div></div>
-    <p class="lead" style="margin:12px 0 0">Це груба оцінка — звіряй зі своєю вагою за 2–3 тижні.</p></div>
-    <div class="sec"><h2>Відновлення</h2><ul class="rules"><li>Між тренуваннями мінімум доба відпочинку, тому Пн, Ср, Пт.</li><li>Відновлення важить не менше за самі тренування.</li></ul></div>`;
+  if(!n) return `<div class="sec"><h2>${I.tFood}</h2><p class="lead">${I.foodNeed}</p></div>`;
+  return `<div class="sec"><h2>${I.tFood} · ${kg(w.bodyweight)} ${I.kg}${w.height?", "+w.height+" "+I.cm:""}</h2>
+    <div class="kpi"><div><b>${n.maint[0]}–${n.maint[1]}</b><span>${I.kMaint}</span></div>
+    <div><b>${n.def[0]}–${n.def[1]}</b><span>${I.kDef}</span></div>
+    <div><b>${n.prot[0]}–${n.prot[1]} ${I.g}</b><span>${I.kProt}</span></div>
+    <div><b>${I.sleepV}</b><span>${I.sleep}</span></div></div>
+    <p class="lead" style="margin:12px 0 0">${I.foodN}</p></div>
+    <div class="sec"><h2>${I.recH}</h2><ul class="rules">${I.rec.map(r=>`<li>${r}</li>`).join("")}</ul></div>`;
 }
 
 /* ================= Події ================= */
 document.addEventListener("click", ev=>{
-  const t = ev.target.closest("button"); if(!t) return;
+  const t = ev.target.closest("button"); if(!t || !S.active) return;
   const id = S.active;
-  if(t.dataset.ath){ S.active=t.dataset.ath; store.set("t_active",S.active); haptic(); render(); window.scrollTo(0,0); return; }
   if(t.dataset.tab){ S.tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
   if(t.dataset.wk){ const sel=S.sel[id]; S.sel[id]=[+t.dataset.wk, sel?sel[1]:1]; render(); return; }
   if(t.dataset.day){ S.sel[id]=[S.sel[id][0], +t.dataset.day]; render(); return; }
@@ -406,17 +580,18 @@ document.addEventListener("click", ev=>{
   if(t.dataset.alldone){ const [wk,d]=S.sel[id], [x,y]=dayDone(id,wk,d); D(id).sets[wk+"-"+d]=(x===y?"0":"1").repeat(y); save(id); haptic(x===y?"light":"ok"); render(); return; }
   if(t.dataset.wipe){
     const go=()=>{ S.data[id]={sets:{},w:{},start:D(id).start}; save(id); S.sel[id]=null; render(); };
-    if(tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2")) tg.showConfirm("Скинути весь прогрес "+PRESETS[id].name+"?", ok=>ok&&go());
-    else if(confirm("Скинути весь прогрес "+PRESETS[id].name+"?")) go();
+    if(tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2")) tg.showConfirm(I.wipeQ, ok=>ok&&go());
+    else if(confirm(I.wipeQ)) go();
   }
 });
 function setW(key,v){
   const id=S.active, [wk,d,i]=key.split("-").map(Number), e=workout(weightsOf(id),wk,d)[i];
-  if(v==null || isNaN(v) || v<=0 || v===e.kg) delete D(id).w[key]; else D(id).w[key]=Math.round(v*100)/100;
+  const base = e.kg ?? autoW(id,wk,d,i).kg;
+  if(v==null || isNaN(v) || v<=0 || v===base) delete D(id).w[key]; else D(id).w[key]=Math.round(v*100)/100;
   save(id); render();
 }
 document.addEventListener("change", ev=>{
-  const t=ev.target;
+  const t=ev.target; if(!S.active) return;
   if(t.dataset.w) setW(t.dataset.w, t.value===""?null:parseFloat(String(t.value).replace(",",".")));
   if(t.dataset.start){ const id=S.active, v=parseFloat(String(t.value).replace(",","."));
     const st=D(id).start; if(isNaN(v)||v<=0||v===PRESETS[id].w[t.dataset.start]) delete st[t.dataset.start]; else st[t.dataset.start]=v;
@@ -425,7 +600,7 @@ document.addEventListener("change", ev=>{
 document.addEventListener("keydown", ev=>{ if(ev.key==="Enter" && ev.target.tagName==="INPUT") ev.target.blur(); });
 
 /* ================= Таймер відпочинку ================= */
-let T = {left:0, end:0, iv:null};
+let T = {end:0, iv:null};
 function fmt(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function tick(){
   const left=(T.end-Date.now())/1000;
@@ -434,27 +609,38 @@ function tick(){
 }
 function startTimer(sec){
   T.end = Date.now()+sec*1000; clearInterval(T.iv); T.iv=setInterval(tick,250); tick();
-  $("#tTime").className="t run"; $("#tGo").textContent="Стоп"; $("#tGo").classList.add("stop");
-  $("#tMsg").textContent="Відпочинок. Наступний підхід, коли таймер дійде до нуля";
+  $("#tTime").className="t run"; $("#tGo").textContent=I.stop; $("#tGo").classList.add("stop");
+  $("#tMsg").textContent=I.tRun;
 }
 function stopTimer(finished){
   clearInterval(T.iv); T.iv=null; T.end=0;
-  $("#tGo").textContent="Старт"; $("#tGo").classList.remove("stop");
-  if(finished){ $("#tTime").textContent="0:00"; $("#tTime").className="t end"; $("#tMsg").textContent="Час! Наступний підхід 💪";
+  $("#tGo").textContent=I.start; $("#tGo").classList.remove("stop");
+  $("#tTime").textContent="0:00";
+  if(finished){ $("#tTime").className="t end"; $("#tMsg").textContent=I.tEnd;
     haptic("ok"); try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){} }
-  else { $("#tTime").textContent="0:00"; $("#tTime").className="t"; $("#tMsg").textContent="Відміть підхід, і таймер відпочинку запуститься сам"; }
+  else { $("#tTime").className="t"; $("#tMsg").textContent=I.tIdle; }
 }
 $("#tGo").onclick=()=>{ if(T.iv) stopTimer(false); else { const sel=S.sel[S.active]||[1,1]; startTimer(isStr(sel[0])?180:120); } };
 $("#tPlus").onclick=()=>{ if(T.iv){ T.end+=30000; tick(); } else startTimer(30); };
+$("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Старт ================= */
 (async function init(){
   if(tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#1f4fd1"); tg.setBackgroundColor && tg.setBackgroundColor("#eef1f5"); }catch(e){} }
-  const ids=Object.keys(PRESETS);
-  const v = await store.get(["t_active", ...ids.map(i=>"t_"+i)]);
-  ids.forEach(i=>{ try{ if(v["t_"+i]) S.data[i]=JSON.parse(v["t_"+i]); }catch(e){} D(i); });
   const qp = new URLSearchParams(location.search).get("a") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
-  S.active = PRESETS[qp] ? qp : (PRESETS[v.t_active] ? v.t_active : ids[0]);
+  const v = await store.get(["t_lock"]);
+  // програма закріплюється за людиною при першому відкритті з бота і більше не змінюється
+  let lock = v.t_lock && PRESETS[v.t_lock] ? v.t_lock : null;
+  if(!lock && PRESETS[qp]){ lock = qp; store.set("t_lock", lock); }
+  if(!lock){
+    document.querySelector("header").style.display="none"; document.querySelector(".timer").style.display="none";
+    $("#main").innerHTML = `<div class="sec" style="margin-top:40px;text-align:center"><h2>${I.lockH}</h2><p class="lead">${I.lockP}</p></div>`;
+    return;
+  }
+  const d = await store.get(["t_"+lock]);
+  try{ if(d["t_"+lock]) S.data[lock]=JSON.parse(d["t_"+lock]); }catch(e){}
+  D(lock);
+  S.active = lock;
   render();
 })();
 </script>
