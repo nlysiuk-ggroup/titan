@@ -21,7 +21,8 @@ input{font:inherit}
 .oswald{font-family:Manrope,sans-serif}
 
 /* header */
-header{background:var(--blue);color:#fff;padding:12px 16px 16px}
+:root{--top-safe:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));--bot-safe:max(env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px))}
+header{background:var(--blue);color:#fff;padding:calc(12px + var(--top-safe)) 16px 16px}
 .athletes{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:8px}
 .athletes button{border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:10px 8px;font-weight:600;font-size:17px;color:#fff}
 .athletes button.on{background:#fff;color:var(--blue);border-color:#fff}
@@ -45,7 +46,7 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .bdg .pb i{display:block;height:100%;background:var(--blue)}
 #sheet{position:fixed;inset:0;background:rgba(15,20,35,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
 #sheet.show{opacity:1;pointer-events:auto}
-#sheet .card2{background:#fff;width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;transform:translateY(30px);transition:transform .25s}
+#sheet .card2{background:#fff;width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + var(--bot-safe));text-align:center;transform:translateY(30px);transition:transform .25s}
 #sheet.show .card2{transform:none}
 #sheet .ic{font-size:64px;line-height:1.1}
 #sheet .ic.off{filter:grayscale(1);opacity:.4}
@@ -80,7 +81,7 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .exa{margin-top:8px}
 .exa button{font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:5px 11px}
 .addex{width:100%;border:2px dashed var(--line);border-radius:14px;padding:13px;font-weight:600;color:var(--blue);margin:2px 0 10px}
-#sheet .card2.exs{text-align:left;max-height:86vh;display:flex;flex-direction:column}
+#sheet .card2.exs{text-align:left;max-height:calc(86vh - var(--top-safe));display:flex;flex-direction:column}
 #sheet .exsub{font-size:14px;color:var(--muted);margin:4px 0 10px}
 .exfind,.exownin,.exnums input{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--chip);color:var(--ink)}
 .exlist{overflow-y:auto;flex:1;min-height:120px;margin:10px 0;border-radius:12px;border:1.5px solid var(--line)}
@@ -100,7 +101,8 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .contbtn small{font-size:13.5px;opacity:.85}
 .contbtn .ca{font-size:30px;opacity:.8}
 .pgh{font-family:Manrope,sans-serif;font-weight:800;font-size:18px;margin:24px 0 4px}
-#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .35s;z-index:50;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;width:max-content}
+.homelink{display:block;margin:6px auto 24px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px}
+#toast{position:fixed;left:50%;top:calc(14px + var(--top-safe));transform:translate(-50%,-140%);transition:transform .35s;z-index:50;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;width:max-content}
 #toast.show{transform:translate(-50%,0)}
 #toast .ic{font-size:34px}
 #toast small{display:block;color:var(--muted);font-size:12.5px}
@@ -192,7 +194,7 @@ ul.rules li{margin:5px 0;font-size:15px}
 .kpi span{font-size:13px;color:var(--muted)}
 
 /* timer */
-.timer{position:fixed;font-family:Manrope,sans-serif;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px;z-index:5}
+.timer{position:fixed;font-family:Manrope,sans-serif;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + var(--bot-safe));display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px;z-index:5}
 .timer .t{flex:1;font-family:Rubik,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;font-size:42px;line-height:1;letter-spacing:-.01em;transition:color .3s}
 .tbar{position:absolute;left:0;right:0;top:-1px;height:4px;background:transparent;overflow:hidden}
 .tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#5b8cff);border-radius:0 3px 3px 0;transition:width .25s linear}
@@ -654,6 +656,7 @@ function pickHTML(){
       <small>${a>=b?PG.doneAll:fill(PG.nextL,{w:wk,d:DL[d-1]})} · ${b?Math.round(a/b*100):0}%</small></span><span class="ca">›</span></button></div>
       <h2 class="pgh">${PG.other}</h2><p class="lead">${PG.pickP}</p>`;
   } else h+=`</div><h1>${PG.pick}</h1><p class="lead">${PG.pickP}</p>`;
+  const canHome = tg && tg.addToHomeScreen && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0");
   PROG_ORDER.forEach(p=>{
     const id=idOf(base,p), P=PROGRAMS[p], t=PG.p[p], [a,b]=totalDone(id), cur=S.prog===p && S.chosen;
     h+=`<div class="sec pg ${cur?"cur":""}"><div class="pgtop"><span class="pgic">${t.ic}</span><div><h2>${esc(t.name)}</h2>
@@ -663,6 +666,7 @@ function pickHTML(){
       ${a?`<div class="pgbar"><i style="width:${Math.round(a/b*100)}%"></i></div><div class="pgmeta" style="margin:6px 0 10px">${fill(I.done,{a,b})}</div>`:""}
       <button class="donebtn ${cur?"is":""}" data-prog="${p}">${cur?PG.cur:(a?PG.cont:PG.go)}</button></div>`;
   });
+  if(canHome) h += `<button class="homelink" data-home="1">${I.homeBtn}</button>`;
   return h;
 }
 function chooseProg(p){
@@ -1089,6 +1093,7 @@ document.addEventListener("click", ev=>{
   if(t.dataset.tab){ S.tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
   if(t.dataset.pick){ S.tab="pick"; render(); window.scrollTo(0,0); return; }
   if(t.dataset.prog){ haptic(); chooseProg(t.dataset.prog); return; }
+  if(t.dataset.home){ haptic(); try{ tg.addToHomeScreen(); }catch(e){} return; }
   if(t.dataset.swap!=null){ openSwap(+t.dataset.swap); return; }
   if(t.dataset.add){ openAdd(); return; }
   if(t.dataset.rm!=null){ removeExtra(+t.dataset.rm); return; }
@@ -1162,7 +1167,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-10f";
+const APP_VER = "2026-12-10i";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
@@ -1176,7 +1181,9 @@ const APP_VER = "2026-12-10f";
 
 /* ================= Старт ================= */
 (async function init(){
-  if(tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#1f4fd1"); tg.setBackgroundColor && tg.setBackgroundColor("#eef1f5"); }catch(e){} }
+  if(tg){ try{ tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#1f4fd1"); tg.setBackgroundColor && tg.setBackgroundColor("#eef1f5");
+    if(tg.disableVerticalSwipes && tg.isVersionAtLeast("7.7")) tg.disableVerticalSwipes();   // гортання не закриває застосунок
+  }catch(e){} }
   const qp = new URLSearchParams(location.search).get("a") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param);
   const v = await store.get(["t_lock"]);
   // програма закріплюється за людиною при першому відкритті з бота і більше не змінюється
