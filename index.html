@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Титан: 8 тижнів</title>
+<title>💪</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +64,7 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .home{gap:8px;margin-top:12px}
 .homeAdd{flex:1;border:0;border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.18);color:#fff;font:700 14px Manrope,sans-serif;text-align:left;cursor:pointer}
 .homeX{border:0;border-radius:12px;width:40px;background:rgba(255,255,255,.12);color:#fff;font-size:15px;cursor:pointer}
-.athletes .pgsw,.pgsw{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;font:500 13px Manrope,sans-serif;color:#fff;opacity:.9;padding:0;white-space:nowrap;cursor:pointer;background:none;border:0;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+.athletes .pgsw,.pgsw{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0!important;padding:0!important;font:800 22px Manrope,sans-serif!important;letter-spacing:-.02em;color:#fff!important;white-space:nowrap;cursor:pointer}
 .pg.cur{box-shadow:inset 0 0 0 2px var(--blue)}
 .pgtop{display:flex;gap:12px;align-items:center}
 .pgtop h2{margin:0}
@@ -715,8 +715,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&
 function haptic(t){ try{ tg && tg.HapticFeedback && (t==="ok"? tg.HapticFeedback.notificationOccurred("success") : tg.HapticFeedback.impactOccurred(t||"light")); }catch(e){} }
 
 function renderHeader(){
-  $("#athletes").innerHTML = `<div class="who"><span class="nm">💪 ${esc(PRESETS[baseOf(S.active)].name)}</span><button class="pgsw" data-pick="1">· ${esc(progSub(progOf(S.active)))} ▾</button></div>`;
-  const picking = S.tab==="pick";
+  // застосунок називається так, як обрана програма
+  const picking = S.tab==="pick", pg=progOf(S.active), T=PG.p[pg], W=PROGRAMS[pg].weeks, who=esc(PRESETS[baseOf(S.active)].name);
+  $("#athletes").innerHTML = picking && !S.chosen
+    ? `<div class="who"><span class="nm">💪 ${who}</span></div>`
+    : `<div class="who"><button class="pgsw nm" data-pick="1">${T.ic} ${esc(T.name)} ▾</button><small>${who} · ${W} ${plural(W,PG.wk)}</small></div>`;
+  document.title = picking && !S.chosen ? PG.pick : `${T.ic} ${T.name}`;
   document.querySelector(".prog").style.display = picking ? "none" : "";
   $("#tabs").style.display = picking ? "none" : "";
   document.querySelector(".timer").style.display = picking ? "none" : "";
@@ -1051,7 +1055,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-10c";
+const APP_VER = "2026-12-10d";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
