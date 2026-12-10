@@ -76,6 +76,30 @@ header{background:var(--blue);color:#fff;padding:12px 16px 16px}
 .pgbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .pgbar i{display:block;height:100%;background:var(--blue)}
 .ghost.blue{color:var(--blue);margin-top:12px}
+.was{font-size:12.5px;color:var(--muted);margin-top:3px}
+.exa{margin-top:8px}
+.exa button{font-size:13px;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:5px 11px}
+.addex{width:100%;border:2px dashed var(--line);border-radius:14px;padding:13px;font-weight:600;color:var(--blue);margin:2px 0 10px}
+#sheet .card2.exs{text-align:left;max-height:86vh;display:flex;flex-direction:column}
+#sheet .exsub{font-size:14px;color:var(--muted);margin:4px 0 10px}
+.exfind,.exownin,.exnums input{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--chip);color:var(--ink)}
+.exlist{overflow-y:auto;flex:1;min-height:120px;margin:10px 0;border-radius:12px;border:1.5px solid var(--line)}
+.exitem{display:block;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:15.5px}
+.exitem:active{background:var(--blue-soft)}
+.exown{display:flex;gap:8px}
+.exownok{background:var(--blue);color:#fff;border-radius:12px;padding:0 18px;font-weight:700}
+.exrestore{width:100%;text-align:left;font-weight:600;color:var(--blue);background:var(--blue-soft);border-radius:12px;padding:11px 14px;margin-bottom:4px}
+.exnums{display:flex;gap:10px;margin-bottom:2px}
+.exnums label{flex:1;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.hello{margin:18px 0 6px}
+.hello .hi{font-family:Manrope,sans-serif;font-weight:800;font-size:26px;letter-spacing:-.02em;line-height:1.2}
+.contbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:14px;background:var(--blue);color:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(31,79,209,.28)}
+.contbtn .ci{font-size:34px;line-height:1}
+.contbtn .ct{flex:1;display:flex;flex-direction:column;gap:3px}
+.contbtn b{font-size:17px}
+.contbtn small{font-size:13.5px;opacity:.85}
+.contbtn .ca{font-size:30px;opacity:.8}
+.pgh{font-family:Manrope,sans-serif;font-weight:800;font-size:18px;margin:24px 0 4px}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);transition:transform .35s;z-index:50;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;width:max-content}
 #toast.show{transform:translate(-50%,0)}
 #toast .ic{font-size:34px}
@@ -437,7 +461,7 @@ function plates(total, bar=20){
 /* ================= Програми тренувань ================= */
 // Тексти програм (окремо від I, щоб не роздувати великі рядки)
 const PG = {
-uk:{pick:"Обери програму", pickP:"Прогрес кожної програми зберігається окремо — перемикатись можна будь-коли.", go:"Почати", cont:"Продовжити", cur:"✓ Зараз обрана",
+uk:{hi:["Доброго ранку","Добрий день","Добрий вечір","Доброї ночі"], contB:"Продовжити", nextL:"Тиждень {w} · {d}", doneAll:"Програма завершена 🎉", other:"Або обери іншу програму", pick:"Обери програму", pickP:"Прогрес кожної програми зберігається окремо — перемикатись можна будь-коли.", go:"Почати", cont:"Продовжити", cur:"✓ Зараз обрана",
   wk:["тиждень","тижні","тижнів"], perWk:"трен. на тиждень", lvl:"Рівень", goal:"Мета", days4:["Пн","Вт","Чт","Пт"], days4L:["Понеділок","Вівторок","Четвер","П'ятниця"], sec:"с", min:"хв",
   tableH:"Робочі ваги за тижнями", tableN:"Ваги рахуються від твоїх стартових (вище). Змінив старт — таблиця перерахується.",
   h:{fin:"Фінішер: у своєму темпі, пульс високий", goblet:"Одна гантель біля грудей, підбери на {n} повторів", bwOr:"З власною вагою або гантель на стегнах"},
@@ -458,7 +482,7 @@ uk:{pick:"Обери програму", pickP:"Прогрес кожної пр�
      ph:{a:["старт","Старт","Відпочинок 75 с. Підбери гантелі так, щоб останні 2 повтори давались важко."],b:["об’єм","Об’єм","4 підходи, більше повторів. Відпочинок 60–75 с."],c:["пік","Пік","Найбільше повторів. Відпочинок 60 с."]},
      rules:["6 тижнів, 3 тренування на тиждень: Пн, Ср, Пт.","Потрібні лише гантелі (краще розбірні) і килимок.","Вписуй вагу гантелі — наступного разу додаток запропонує +2 кг, якщо все вийшло.","Віджимання й прес — з власною вагою, кількість повторів росте."]}
   }},
-ru:{pick:"Выбери программу", pickP:"Прогресс каждой программы сохраняется отдельно — переключаться можно когда угодно.", go:"Начать", cont:"Продолжить", cur:"✓ Сейчас выбрана",
+ru:{hi:["Доброе утро","Добрый день","Добрый вечер","Доброй ночи"], contB:"Продолжить", nextL:"Неделя {w} · {d}", doneAll:"Программа завершена 🎉", other:"Или выбери другую программу", pick:"Выбери программу", pickP:"Прогресс каждой программы сохраняется отдельно — переключаться можно когда угодно.", go:"Начать", cont:"Продолжить", cur:"✓ Сейчас выбрана",
   wk:["неделя","недели","недель"], perWk:"трен. в неделю", lvl:"Уровень", goal:"Цель", days4:["Пн","Вт","Чт","Пт"], days4L:["Понедельник","Вторник","Четверг","Пятница"], sec:"с", min:"мин",
   tableH:"Рабочие веса по неделям", tableN:"Веса считаются от твоих стартовых (выше). Изменил старт — таблица пересчитается.",
   h:{fin:"Финишер: в своём темпе, пульс высокий", goblet:"Одна гантель у груди, подбери на {n} повторов", bwOr:"С собственным весом или гантель на бёдрах"},
@@ -479,7 +503,7 @@ ru:{pick:"Выбери программу", pickP:"Прогресс каждой
      ph:{a:["старт","Старт","Отдых 75 с. Подбери гантели так, чтобы последние 2 повтора давались тяжело."],b:["объём","Объём","4 подхода, больше повторов. Отдых 60–75 с."],c:["пик","Пик","Больше всего повторов. Отдых 60 с."]},
      rules:["6 недель, 3 тренировки в неделю: Пн, Ср, Пт.","Нужны только гантели (лучше разборные) и коврик.","Вписывай вес гантели — в следующий раз приложение предложит +2 кг, если всё получилось.","Отжимания и пресс — с собственным весом, число повторов растёт."]}
   }},
-pl:{pick:"Wybierz program", pickP:"Postęp każdego programu zapisuje się osobno — przełączać można w każdej chwili.", go:"Zacznij", cont:"Kontynuuj", cur:"✓ Wybrany teraz",
+pl:{hi:["Dzień dobry","Dzień dobry","Dobry wieczór","Dobrej nocy"], contB:"Kontynuuj", nextL:"Tydzień {w} · {d}", doneAll:"Program ukończony 🎉", other:"Albo wybierz inny program", pick:"Wybierz program", pickP:"Postęp każdego programu zapisuje się osobno — przełączać można w każdej chwili.", go:"Zacznij", cont:"Kontynuuj", cur:"✓ Wybrany teraz",
   wk:["tydzień","tygodnie","tygodni"], perWk:"tren. w tygodniu", lvl:"Poziom", goal:"Cel", days4:["Pon","Wt","Czw","Pt"], days4L:["Poniedziałek","Wtorek","Czwartek","Piątek"], sec:"s", min:"min",
   tableH:"Ciężary robocze w tygodniach", tableN:"Ciężary liczone są od Twoich startowych (wyżej). Zmienisz start — tabela się przeliczy.",
   h:{fin:"Finisher: we własnym tempie, wysokie tętno", goblet:"Jeden hantel przy klatce, dobierz na {n} powtórzeń", bwOr:"Z masą ciała albo hantel na biodrach"},
@@ -500,7 +524,7 @@ pl:{pick:"Wybierz program", pickP:"Postęp każdego programu zapisuje się osobn
      ph:{a:["start","Start","Przerwa 75 s. Dobierz hantle tak, by ostatnie 2 powtórzenia były ciężkie."],b:["obj.","Objętość","4 serie, więcej powtórzeń. Przerwa 60–75 s."],c:["szczyt","Szczyt","Najwięcej powtórzeń. Przerwa 60 s."]},
      rules:["6 tygodni, 3 treningi w tygodniu: Pon, Śr, Pt.","Potrzebne tylko hantle (najlepiej regulowane) i mata.","Wpisuj ciężar hantla — następnym razem aplikacja zaproponuje +2 kg, jeśli wszystko wyszło.","Pompki i brzuch — z masą ciała, liczba powtórzeń rośnie."]}
   }},
-en:{pick:"Choose a program", pickP:"Each program keeps its own progress — switch any time.", go:"Start", cont:"Continue", cur:"✓ Current",
+en:{hi:["Good morning","Good afternoon","Good evening","Good night"], contB:"Continue", nextL:"Week {w} · {d}", doneAll:"Program finished 🎉", other:"Or choose another program", pick:"Choose a program", pickP:"Each program keeps its own progress — switch any time.", go:"Start", cont:"Continue", cur:"✓ Current",
   wk:["week","weeks","weeks"], perWk:"workouts a week", lvl:"Level", goal:"Goal", days4:["Mon","Tue","Thu","Fri"], days4L:["Monday","Tuesday","Thursday","Friday"], sec:"s", min:"min",
   tableH:"Working weights by week", tableN:"Weights come from your starting weights (above). Change them and the table updates.",
   h:{fin:"Finisher: your own pace, heart rate up", goblet:"One dumbbell at your chest, pick a weight for {n} reps", bwOr:"Bodyweight or a dumbbell on your hips"},
@@ -604,7 +628,13 @@ function wo(id,wk,d){
   const w=weightsOf(id);
   let L=PR(id).list(w,wk,d);
   if(w.shoulder) L=L.map(e => SW[e[0]] ? [SW[e[0]][0], SW[e[0]][1]||e[1], SW[e[0]][2]||e[2], null, SW[e[0]][3]] : e);
-  return L.map(([name,sets,reps,kgv,hint,unit]) => ({name,sets,reps,kg:kgv??null,hint:hint||null,unit:unit||null}));
+  const X=D(id), sw=X.swap||{}, ex=(X.extra||{})[d]||[];
+  // свої заміни: та сама схема підходів, вагу підбирає людина
+  let out=L.map(([name,sets,reps,kgv,hint,unit]) => sw[name]
+    ? {name:sw[name],orig:name,sets,reps,kg:null,hint:unit?null:["pick",reps],unit:unit||null}
+    : {name,sets,reps,kg:kgv??null,hint:hint||null,unit:unit||null});
+  ex.forEach(([name,sets,reps],xi) => out.push({name,sets,reps,kg:null,hint:["pick",reps],unit:null,extra:true,xi}));
+  return out;
 }
 function phaseInfo(id,wk){
   const p=progOf(id), ph=PR(id).phase(wk);
@@ -616,7 +646,14 @@ const progSub = p => `${PG.p[p].name}, ${PROGRAMS[p].weeks} ${plural(PROGRAMS[p]
 
 function pickHTML(){
   const base=baseOf(S.active||S.base);
-  let h=`<h1>${PG.pick}</h1><p class="lead">${PG.pickP}</p>`;
+  const hr=new Date().getHours(), hi=PG.hi[hr<5?3:hr<12?0:hr<18?1:hr<23?2:3];
+  let h=`<div class="hello"><div class="hi">👋 ${hi}, ${esc(PRESETS[base].name)}!</div>`;
+  if(S.chosen){   // одразу продовжити свою програму
+    const id=idOf(base,S.prog), t=PG.p[S.prog], [a,b]=totalDone(id), [wk,d]=firstOpen(id), [,DL]=dayNames(id);
+    h+=`<button class="contbtn" data-prog="${S.prog}"><span class="ci">${t.ic}</span><span class="ct"><b>${PG.contB}: ${esc(t.name)}</b>
+      <small>${a>=b?PG.doneAll:fill(PG.nextL,{w:wk,d:DL[d-1]})} · ${b?Math.round(a/b*100):0}%</small></span><span class="ca">›</span></button></div>
+      <h2 class="pgh">${PG.other}</h2><p class="lead">${PG.pickP}</p>`;
+  } else h+=`</div><h1>${PG.pick}</h1><p class="lead">${PG.pickP}</p>`;
   PROG_ORDER.forEach(p=>{
     const id=idOf(base,p), P=PROGRAMS[p], t=PG.p[p], [a,b]=totalDone(id), cur=S.prog===p && S.chosen;
     h+=`<div class="sec pg ${cur?"cur":""}"><div class="pgtop"><span class="pgic">${t.ic}</span><div><h2>${esc(t.name)}</h2>
@@ -633,6 +670,70 @@ function chooseProg(p){
   const id=idOf(S.base,p); S.active=id;
   if(!D(id).badges) D(id).badges=earned(id);
   S.tab="train"; render(); window.scrollTo(0,0);
+}
+
+/* ================= Заміна й додавання вправ ================= */
+const PX = {
+uk:{swap:"⇄ Замінити", rm:"✕ Прибрати", add:"＋ Додати вправу", was:"замість", swapH:"Замінити вправу", swapP:"Заміна діє в усіх тижнях цієї програми.",
+  addH:"Додати вправу", addP:"Додається в цей день кожного тижня.", find:"Пошук…", own:"Своя вправа", ownPh:"Назва вправи", ok:"OK", cancel:"Скасувати",
+  restore:"↩ Повернути «{n}»", setsL:"Підходи", repsL:"Повтори", rmQ:"Прибрати вправу «{n}»?"},
+ru:{swap:"⇄ Заменить", rm:"✕ Убрать", add:"＋ Добавить упражнение", was:"вместо", swapH:"Заменить упражнение", swapP:"Замена действует во всех неделях этой программы.",
+  addH:"Добавить упражнение", addP:"Добавляется в этот день каждой недели.", find:"Поиск…", own:"Своё упражнение", ownPh:"Название упражнения", ok:"OK", cancel:"Отмена",
+  restore:"↩ Вернуть «{n}»", setsL:"Подходы", repsL:"Повторы", rmQ:"Убрать упражнение «{n}»?"},
+pl:{swap:"⇄ Zamień", rm:"✕ Usuń", add:"＋ Dodaj ćwiczenie", was:"zamiast", swapH:"Zamień ćwiczenie", swapP:"Zamiana działa we wszystkich tygodniach tego programu.",
+  addH:"Dodaj ćwiczenie", addP:"Dodaje się w tym dniu każdego tygodnia.", find:"Szukaj…", own:"Własne ćwiczenie", ownPh:"Nazwa ćwiczenia", ok:"OK", cancel:"Anuluj",
+  restore:"↩ Przywróć „{n}”", setsL:"Serie", repsL:"Powtórzenia", rmQ:"Usunąć ćwiczenie „{n}”?"},
+en:{swap:"⇄ Replace", rm:"✕ Remove", add:"＋ Add exercise", was:"instead of", swapH:"Replace exercise", swapP:"The swap applies to every week of this program.",
+  addH:"Add exercise", addP:"It is added to this day every week.", find:"Search…", own:"Custom exercise", ownPh:"Exercise name", ok:"OK", cancel:"Cancel",
+  restore:"↩ Restore “{n}”", setsL:"Sets", repsL:"Reps", rmQ:"Remove “{n}”?"}
+}[LANG];
+const ALL_EX = () => Object.keys(EX).filter(n=>!/лендмайн/.test(n)).sort((a,b)=>exName(a).localeCompare(exName(b)));
+function sheet(html){
+  let el=$("#sheet"); if(!el){ el=document.createElement("div"); el.id="sheet"; document.body.appendChild(el);
+    el.addEventListener("click", e=>{ if(e.target===el || e.target.closest(".ok")) el.classList.remove("show"); }); }
+  el.innerHTML=`<div class="card2 exs">${html}</div>`;
+  requestAnimationFrame(()=>el.classList.add("show")); haptic("light");
+  return el;
+}
+const closeSheet = () => { const el=$("#sheet"); el && el.classList.remove("show"); };
+function exPicker(title, sub, top, onPick){
+  const el=sheet(`<h3>${title}</h3><p class="exsub">${sub}</p>${top}
+    <input class="exfind" type="search" placeholder="${PX.find}" autocomplete="off">
+    <div class="exlist">${ALL_EX().map(n=>`<button class="exitem" data-n="${esc(n)}">${esc(exName(n))}</button>`).join("")}</div>
+    <div class="exown"><input class="exownin" type="text" placeholder="${PX.ownPh}" maxlength="60"><button class="exownok">${PX.ok}</button></div>
+    <button class="ok excancel">${PX.cancel}</button>`);
+  const find=el.querySelector(".exfind");
+  find.oninput=()=>{ const q=find.value.trim().toLowerCase();
+    el.querySelectorAll(".exitem").forEach(b=>{ b.style.display = !q || b.textContent.toLowerCase().includes(q) || b.dataset.n.toLowerCase().includes(q) ? "" : "none"; }); };
+  el.querySelectorAll(".exitem").forEach(b=>b.onclick=()=>{ onPick(b.dataset.n, el); closeSheet(); });
+  el.querySelector(".exownok").onclick=()=>{ const v=el.querySelector(".exownin").value.trim(); if(!v) return; onPick(v, el); closeSheet(); };
+  return el;
+}
+function openSwap(i){
+  const id=S.active, [wk,d]=S.sel[id], e=wo(id,wk,d)[i]; if(!e) return;
+  const X=D(id), orig=e.orig||e.name;
+  const el=exPicker(PX.swapH, `${esc(exName(e.name))} · ${PX.swapP}`,
+    e.orig ? `<button class="exrestore">${fill(PX.restore,{n:esc(exName(e.orig))})}</button>` : "",
+    n=>{ X.swap=X.swap||{}; if(n===orig) delete X.swap[orig]; else X.swap[orig]=n; save(id); render(); });
+  const r=el.querySelector(".exrestore"); if(r) r.onclick=()=>{ delete X.swap[orig]; save(id); closeSheet(); render(); };
+}
+function openAdd(){
+  const id=S.active, [,d]=S.sel[id];
+  const el=exPicker(PX.addH, PX.addP,
+    `<div class="exnums"><label>${PX.setsL}<input class="exs_n" type="text" inputmode="numeric" value="3"></label><label>${PX.repsL}<input class="exr_n" type="text" inputmode="numeric" value="10"></label></div>`,
+    (n,el)=>{ const X=D(id), sets=Math.min(10,Math.max(1,parseInt(el.querySelector(".exs_n").value)||3)), reps=Math.min(100,Math.max(1,parseInt(el.querySelector(".exr_n").value)||10));
+      X.extra=X.extra||{}; (X.extra[d]=X.extra[d]||[]).push([n,sets,reps]); save(id); render(); haptic("ok");
+      setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50); });
+}
+function removeExtra(xi){
+  const id=S.active, [,d]=S.sel[id], X=D(id), L=(X.extra||{})[d]; if(!L||!L[xi]) return;
+  const go=()=>{
+    const base=wo(id,1,d).length-L.length, P=PR(id);   // зсунути ваги наступних доданих вправ
+    for(let wk=1;wk<=P.weeks;wk++){ for(let j=base+xi;j<base+L.length;j++){ const k=wk+"-"+d+"-"+j, n=wk+"-"+d+"-"+(j+1);
+      if(X.w[n]!=null) X.w[k]=X.w[n]; else delete X.w[k]; } }
+    L.splice(xi,1); if(!L.length) delete X.extra[d]; save(id); render(); };
+  const q=fill(PX.rmQ,{n:exName(L[xi][0])});
+  if(tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2")) tg.showConfirm(q, ok=>ok&&go()); else if(confirm(q)) go();
 }
 
 /* ================= Збереження (Telegram CloudStorage або браузер) ================= */
@@ -717,10 +818,10 @@ function haptic(t){ try{ tg && tg.HapticFeedback && (t==="ok"? tg.HapticFeedback
 function renderHeader(){
   // застосунок називається так, як обрана програма
   const picking = S.tab==="pick", pg=progOf(S.active), T=PG.p[pg], W=PROGRAMS[pg].weeks, who=esc(PRESETS[baseOf(S.active)].name);
-  $("#athletes").innerHTML = picking && !S.chosen
+  $("#athletes").innerHTML = picking
     ? `<div class="who"><span class="nm">💪 ${who}</span></div>`
     : `<div class="who"><button class="pgsw nm" data-pick="1">${T.ic} ${esc(T.name)} ▾</button><small>${who} · ${W} ${plural(W,PG.wk)}</small></div>`;
-  document.title = picking && !S.chosen ? PG.pick : `${T.ic} ${T.name}`;
+  document.title = picking ? PG.pick : `${T.ic} ${T.name}`;
   document.querySelector(".prog").style.display = picking ? "none" : "";
   $("#tabs").style.display = picking ? "none" : "";
   document.querySelector(".timer").style.display = picking ? "none" : "";
@@ -778,7 +879,9 @@ function trainHTML(){
     const st = stepOf(e.name);
     h += `<div class="card ${isMain?"main":""} ${all?"all":""}">
       <div class="top"><div><p class="title">${esc(exName(e.name))}</p>
-      <div class="scheme">${e.sets} ${plural(e.sets,I.sets)} × ${e.reps} ${e.unit?PG[e.unit==="s"?"sec":"min"]:plural(e.reps,I.reps)}</div></div>`;
+      <div class="scheme">${e.sets} ${plural(e.sets,I.sets)} × ${e.reps} ${e.unit?PG[e.unit==="s"?"sec":"min"]:plural(e.reps,I.reps)}</div>
+      ${e.orig?`<div class="was">${PX.was}: ${esc(exName(e.orig))}</div>`:""}
+      <div class="exa">${e.extra?`<button data-rm="${e.xi}">${PX.rm}</button>`:`<button data-swap="${i}">${PX.swap}</button>`}</div></div>`;
     if(e.unit){ /* час — без ваги */ }
     else if(base!=null){
       h += `<div class="wbox"><div class="wbig"><input type="text" inputmode="decimal" autocomplete="off" data-w="${key}" value="${kg(cur)}"></div>
@@ -800,6 +903,7 @@ function trainHTML(){
     h += `</div>${e.hint?`<div class="hint">${esc(hintText(e.hint))}</div>`:""}</div>`;
   });
   const [x,y]=dayDone(id,wk,d);
+  h += `<button class="addex" data-add="1">${PX.add}</button>`;
   h += `<button class="donebtn ${x===y?"is":""}" data-alldone="1">${x===y?I.doneIs:I.doneBtn}</button>`;
   return h;
 }
@@ -985,6 +1089,9 @@ document.addEventListener("click", ev=>{
   if(t.dataset.tab){ S.tab=t.dataset.tab; render(); window.scrollTo(0,0); return; }
   if(t.dataset.pick){ S.tab="pick"; render(); window.scrollTo(0,0); return; }
   if(t.dataset.prog){ haptic(); chooseProg(t.dataset.prog); return; }
+  if(t.dataset.swap!=null){ openSwap(+t.dataset.swap); return; }
+  if(t.dataset.add){ openAdd(); return; }
+  if(t.dataset.rm!=null){ removeExtra(+t.dataset.rm); return; }
   if(t.dataset.wk){ const sel=S.sel[id]; S.sel[id]=[+t.dataset.wk, sel?sel[1]:1]; render(); return; }
   if(t.dataset.day){ S.sel[id]=[S.sel[id][0], +t.dataset.day]; render(); return; }
   if(t.dataset.set!=null){
@@ -1055,7 +1162,7 @@ $("#tMsg").textContent=I.tIdle; $("#tGo").textContent=I.start;
 
 /* ================= Самооновлення ================= */
 // Telegram тримає сторінку в кеші; якщо на GitHub є новіша версія — перезавантажуємось на неї один раз
-const APP_VER = "2026-12-10d";
+const APP_VER = "2026-12-10f";
 (async function selfUpdate(){
   try{
     const r = await fetch(location.pathname + "?ver=" + Date.now(), {cache:"no-store"});
@@ -1098,7 +1205,7 @@ const APP_VER = "2026-12-10d";
   S.prog = pg || "titan"; S.chosen = !!pg;
   S.active = idOf(lock, S.prog);
   if(!D(S.active).badges) D(S.active).badges = earned(S.active);
-  if(!pg) S.tab = "pick";
+  S.tab = "pick";   // кожен запуск: привітання і вибір програми (своя — кнопкою «Продовжити»)
   render();
   homeBanner();
 })();
